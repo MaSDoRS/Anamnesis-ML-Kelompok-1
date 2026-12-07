@@ -1,0 +1,6 @@
+# Salin file ini menjadi vignette_kasus.csv lalu isi kasus yang ditulis/divalidasi dokter.
+# Kolom dipisah titik koma (;). Daftar id gejala dipisah koma; id penyakit & gejala lihat data/penyakit_ppk.json dan data/kamus_gejala.json.
+# Default: dipakai sebagai UJI EKSTERNAL. Tambahkan opsi --include-cases di train_model.py untuk ikut melatih.
+diagnosis;gejala_positif;gejala_negatif;sumber
+ispa;batuk,pilek,nyeri_tenggorokan;demam,sesak_napas;contoh - ganti dengan kasus dokter
+dengue;demam,nyeri_kepala,nyeri_belakang_mata,nyeri_otot;batuk,pilek;contoh - ganti dengan kasus dokter

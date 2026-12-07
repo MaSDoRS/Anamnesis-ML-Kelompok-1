@@ -1,0 +1,5 @@
+# OPSIONAL - hanya untuk fine-tune & menjalankan IndoBERT NER (paket besar, +/- 2 GB)
+# Untuk GPU NVIDIA, pasang torch sesuai petunjuk https://pytorch.org/get-started/locally/
+torch>=2.1
+transformers>=4.41
+accelerate>=0.26

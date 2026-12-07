@@ -1,0 +1,290 @@
+{
+  "_catatan": "DRAF untuk divalidasi dokter pembimbing. (1) 'profil' = perkiraan P(gejala | penyakit), dipakai membuat vignette sintetis untuk melatih model; angka ini BUKAN data epidemiologi, wajib dikoreksi dokter. 'prevalensi_relatif' = perkiraan frekuensi relatif kasus di FKTP untuk koreksi prior saat prediksi (juga draf, validasi dokter). (2) 'tatalaksana' = template rule-based mengacu Panduan Praktik Klinis (PPK) dokter di FKTP; dosis = dewasa. Item 'default': false (mis. antibiotik) tidak tercentang otomatis dan butuh keputusan dokter. Setelah mengubah 'profil', jalankan ulang train_model.py.",
+  "versi": "draf-2026-11",
+
+  "penyakit": [
+    {
+      "id": "ispa", "nama": "Infeksi Saluran Pernapasan Akut (ISPA) / Common cold", "icd10": "J06.9", "prevalensi_relatif": 10,
+      "profil": {"pilek": 0.85, "hidung_tersumbat": 0.6, "bersin": 0.55, "batuk": 0.75, "batuk_kering": 0.3, "batuk_berdahak": 0.3, "nyeri_tenggorokan": 0.5, "demam": 0.45, "nyeri_kepala": 0.3, "lemas": 0.3, "nyeri_otot": 0.2, "suara_serak": 0.15, "pusing": 0.15},
+      "tatalaksana": {
+        "non_farmakologi": "Istirahat cukup, hidrasi adekuat (air hangat), nutrisi bergizi. Etika batuk, cuci tangan, masker.",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila demam/nyeri)", "durasi": "3-5 hari", "default": true},
+          {"nama": "Klorfeniramin maleat (CTM) 4 mg tab", "dosis": "3 x 1 tab (bila pilek/bersin)", "durasi": "3-5 hari", "default": true, "catatan": "Menyebabkan kantuk"},
+          {"nama": "Ambroxol 30 mg tab", "dosis": "3 x 1 tab sesudah makan (bila batuk berdahak)", "durasi": "5 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan"],
+        "edukasi": ["Penyakit umumnya sembuh sendiri 7-10 hari", "Antibiotik tidak diperlukan untuk infeksi virus", "Kembali bila demam > 3 hari, sesak, atau nyeri telinga"],
+        "rujukan": ["Sesak napas / takipnea", "Curiga komplikasi (sinusitis, otitis media, pneumonia)", "Tidak membaik setelah 10 hari"]
+      }
+    },
+    {
+      "id": "faringitis", "nama": "Faringitis akut", "icd10": "J02.9", "prevalensi_relatif": 3,
+      "profil": {"nyeri_tenggorokan": 0.95, "sulit_menelan": 0.7, "demam": 0.65, "batuk": 0.3, "pilek": 0.25, "nyeri_kepala": 0.3, "lemas": 0.3, "suara_serak": 0.2, "nafsu_makan_turun": 0.3},
+      "tatalaksana": {
+        "non_farmakologi": "Istirahat, banyak minum air hangat, berkumur air garam hangat, makanan lunak.",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila demam/nyeri)", "durasi": "3-5 hari", "default": true},
+          {"nama": "Amoksisilin 500 mg kaps", "dosis": "3 x 1 kaps", "durasi": "10 hari (verifikasi PPK)", "default": false, "catatan": "Hanya bila curiga bakterial (skor Centor/McIsaac tinggi). Cek alergi penisilin."}
+        ],
+        "pemeriksaan_penunjang": ["Pemeriksaan fisik faring/tonsil, skor Centor"],
+        "edukasi": ["Habiskan antibiotik bila diresepkan", "Hindari rokok dan iritan"],
+        "rujukan": ["Curiga abses peritonsil (trismus, suara 'hot potato')", "Sulit menelan berat / tidak bisa minum", "Sesak napas"]
+      }
+    },
+    {
+      "id": "influenza", "nama": "Influenza", "icd10": "J11.1", "prevalensi_relatif": 3,
+      "profil": {"demam": 0.9, "menggigil": 0.5, "nyeri_otot": 0.8, "nyeri_kepala": 0.7, "lemas": 0.8, "batuk": 0.7, "batuk_kering": 0.5, "nyeri_tenggorokan": 0.5, "pilek": 0.5, "nafsu_makan_turun": 0.4},
+      "tatalaksana": {
+        "non_farmakologi": "Istirahat total, hidrasi, isolasi mandiri, masker.",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila demam/nyeri)", "durasi": "3-5 hari", "default": true},
+          {"nama": "Klorfeniramin maleat (CTM) 4 mg tab", "dosis": "3 x 1 tab (bila pilek)", "durasi": "3 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan"],
+        "edukasi": ["Sembuh sendiri dalam 1-2 minggu", "Vaksinasi influenza tahunan untuk kelompok risiko"],
+        "rujukan": ["Sesak napas atau curiga pneumonia", "Pasien risiko tinggi (lansia, komorbid berat, hamil) dengan gejala berat"]
+      }
+    },
+    {
+      "id": "bronkitis_akut", "nama": "Bronkitis akut", "icd10": "J20.9", "prevalensi_relatif": 1.5,
+      "profil": {"batuk": 0.98, "batuk_berdahak": 0.7, "demam": 0.35, "sesak_napas": 0.3, "mengi": 0.25, "nyeri_dada": 0.3, "lemas": 0.3, "pilek": 0.3, "nyeri_tenggorokan": 0.3},
+      "tatalaksana": {
+        "non_farmakologi": "Istirahat, banyak minum air hangat, hindari asap rokok.",
+        "farmasi": [
+          {"nama": "Ambroxol 30 mg tab", "dosis": "3 x 1 tab sesudah makan", "durasi": "5 hari", "default": true},
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila demam)", "durasi": "3 hari", "default": true},
+          {"nama": "Salbutamol 2 mg tab", "dosis": "3 x 1 tab (bila mengi)", "durasi": "5 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Foto toraks bila curiga pneumonia"],
+        "edukasi": ["Antibiotik tidak rutin diperlukan", "Berhenti merokok"],
+        "rujukan": ["Curiga pneumonia (demam tinggi, sesak, ronki)", "Batuk > 3 minggu (evaluasi TB)"]
+      }
+    },
+    {
+      "id": "pneumonia", "nama": "Pneumonia komunitas", "icd10": "J18.9", "prevalensi_relatif": 0.8,
+      "profil": {"demam": 0.85, "batuk": 0.9, "batuk_berdahak": 0.7, "sesak_napas": 0.7, "nyeri_dada": 0.5, "menggigil": 0.5, "lemas": 0.6, "nafsu_makan_turun": 0.4, "berdebar": 0.2},
+      "tatalaksana": {
+        "non_farmakologi": "Nilai derajat keparahan (CURB-65, saturasi O2). Istirahat, hidrasi.",
+        "farmasi": [
+          {"nama": "Amoksisilin 500 mg kaps", "dosis": "3 x 1 kaps", "durasi": "7 hari (verifikasi PPK)", "default": false, "catatan": "Hanya untuk pneumonia ringan rawat jalan (CURB-65 0-1). Cek alergi penisilin."},
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila demam)", "durasi": "3-5 hari", "default": true}
+        ],
+        "pemeriksaan_penunjang": ["Foto toraks", "Darah lengkap", "Saturasi oksigen"],
+        "edukasi": ["Kontrol ulang 48-72 jam", "Segera kembali bila sesak memberat"],
+        "rujukan": ["CURB-65 >= 2", "Saturasi O2 < 92% / frekuensi napas > 30x/menit", "Penurunan kesadaran, komorbid berat"]
+      }
+    },
+    {
+      "id": "asma", "nama": "Asma bronkial", "icd10": "J45.9", "prevalensi_relatif": 1,
+      "profil": {"sesak_napas": 0.95, "mengi": 0.85, "batuk": 0.6, "batuk_kering": 0.4, "nyeri_dada": 0.3},
+      "tatalaksana": {
+        "non_farmakologi": "Posisi duduk nyaman, hindari pencetus (debu, dingin, asap, bulu hewan).",
+        "farmasi": [
+          {"nama": "Salbutamol inhaler (MDI) 100 mcg", "dosis": "2 semprot bila sesak (dapat diulang sesuai PPK)", "durasi": "Bila perlu", "default": true},
+          {"nama": "Salbutamol 2 mg tab", "dosis": "3 x 1 tab", "durasi": "5 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Arus puncak ekspirasi (APE) bila tersedia", "Saturasi oksigen"],
+        "edukasi": ["Kenali dan hindari pencetus", "Cara memakai inhaler yang benar", "Rencana aksi asma"],
+        "rujukan": ["Serangan berat / tidak respons bronkodilator", "Saturasi O2 < 92%, bicara terputus-putus", "Asma tidak terkontrol"]
+      }
+    },
+    {
+      "id": "tb_paru", "nama": "Tuberkulosis paru (terduga)", "icd10": "A15.0", "prevalensi_relatif": 0.8,
+      "profil": {"batuk": 0.95, "batuk_lama": 0.9, "batuk_berdahak": 0.6, "batuk_darah": 0.3, "keringat_malam": 0.6, "berat_badan_turun": 0.65, "demam": 0.55, "nafsu_makan_turun": 0.6, "lemas": 0.6, "sesak_napas": 0.3, "nyeri_dada": 0.2},
+      "tatalaksana": {
+        "non_farmakologi": "Tetapkan sebagai terduga TB. Etika batuk dan masker. Jangan memulai OAT sebelum konfirmasi bakteriologis/klinis sesuai program TB nasional.",
+        "farmasi": [],
+        "pemeriksaan_penunjang": ["Tes Cepat Molekuler (TCM) dahak", "Pemeriksaan BTA dahak", "Foto toraks"],
+        "edukasi": ["Pemeriksaan dahak sesuai jadwal", "Skrining kontak serumah", "Ventilasi rumah yang baik"],
+        "rujukan": ["Sesuai alur program TB (rujuk bila TB resisten obat, batuk darah masif, atau komplikasi)"]
+      }
+    },
+    {
+      "id": "rhinitis_alergi", "nama": "Rinitis alergi", "icd10": "J30.4", "prevalensi_relatif": 2,
+      "profil": {"bersin": 0.9, "pilek": 0.85, "hidung_tersumbat": 0.7, "gatal_mata_berair": 0.6, "batuk": 0.2},
+      "tatalaksana": {
+        "non_farmakologi": "Identifikasi dan hindari alergen (debu, tungau, bulu hewan, udara dingin).",
+        "farmasi": [
+          {"nama": "Cetirizine 10 mg tab", "dosis": "1 x 1 tab malam hari", "durasi": "5-7 hari", "default": true},
+          {"nama": "Loratadin 10 mg tab", "dosis": "1 x 1 tab (alternatif tidak mengantuk)", "durasi": "5-7 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan"],
+        "edukasi": ["Jaga kebersihan kamar, jemur kasur", "Hindari pencetus"],
+        "rujukan": ["Tidak membaik dengan terapi", "Curiga polip/sinusitis kronis"]
+      }
+    },
+    {
+      "id": "tifoid", "nama": "Demam tifoid", "icd10": "A01.0", "prevalensi_relatif": 1,
+      "profil": {"demam": 0.95, "nyeri_kepala": 0.7, "mual": 0.55, "muntah": 0.3, "nyeri_perut": 0.5, "sembelit": 0.35, "diare": 0.3, "nafsu_makan_turun": 0.65, "lemas": 0.7, "mulut_pahit": 0.4, "nyeri_ulu_hati": 0.3},
+      "tatalaksana": {
+        "non_farmakologi": "Tirah baring, diet lunak rendah serat, hidrasi adekuat.",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila demam)", "durasi": "3-5 hari", "default": true},
+          {"nama": "Kloramfenikol 500 mg kaps", "dosis": "4 x 1 kaps", "durasi": "Sesuai PPK (verifikasi)", "default": false, "catatan": "Antibiotik lini pertama - pilih SATU sesuai PPK setelah konfirmasi."},
+          {"nama": "Siprofloksasin 500 mg tab", "dosis": "2 x 1 tab", "durasi": "Sesuai PPK (verifikasi)", "default": false, "catatan": "Alternatif antibiotik."},
+          {"nama": "Kotrimoksazol 960 mg tab", "dosis": "2 x 1 tab", "durasi": "Sesuai PPK (verifikasi)", "default": false, "catatan": "Alternatif antibiotik. Cek alergi sulfa."}
+        ],
+        "pemeriksaan_penunjang": ["Darah lengkap", "Tubex / Widal (interpretasi hati-hati)", "Kultur darah bila tersedia"],
+        "edukasi": ["Cuci tangan, makanan dan air matang", "Habiskan antibiotik"],
+        "rujukan": ["Tanda komplikasi (perdarahan saluran cerna, perforasi, penurunan kesadaran)", "Tidak bisa makan/minum", "Tidak membaik setelah terapi"]
+      }
+    },
+    {
+      "id": "dengue", "nama": "Demam dengue / DBD (terduga)", "icd10": "A90", "prevalensi_relatif": 1,
+      "profil": {"demam": 0.98, "nyeri_kepala": 0.75, "nyeri_belakang_mata": 0.55, "nyeri_otot": 0.7, "nyeri_sendi": 0.6, "ruam_bintik_merah": 0.5, "mual": 0.5, "muntah": 0.4, "perdarahan": 0.25, "lemas": 0.7, "nafsu_makan_turun": 0.5, "nyeri_ulu_hati": 0.3},
+      "tatalaksana": {
+        "non_farmakologi": "Tirah baring, minum banyak (2-2,5 L/hari: air, oralit, jus). Pantau tanda bahaya.",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab (bila demam)", "durasi": "3 hari", "default": true, "catatan": "HINDARI ibuprofen/aspirin/NSAID."}
+        ],
+        "pemeriksaan_penunjang": ["Darah lengkap serial (trombosit, hematokrit)", "NS1 (hari 1-3) bila tersedia"],
+        "edukasi": ["Waspadai fase kritis hari ke-3 s.d. 5", "Segera kembali bila ada tanda bahaya", "Pemberantasan sarang nyamuk (3M plus)"],
+        "rujukan": ["Tanda bahaya: nyeri perut hebat, muntah persisten, perdarahan, lemas/gelisah, akral dingin", "Trombosit turun cepat / hematokrit meningkat", "Tanda syok"]
+      }
+    },
+    {
+      "id": "gastritis", "nama": "Gastritis / Dispepsia", "icd10": "K29.7", "prevalensi_relatif": 5,
+      "profil": {"nyeri_ulu_hati": 0.95, "mual": 0.6, "perut_kembung": 0.6, "muntah": 0.25, "nafsu_makan_turun": 0.35, "dada_panas": 0.2, "mulut_pahit": 0.2},
+      "tatalaksana": {
+        "non_farmakologi": "Makan teratur porsi kecil, hindari makanan pedas/asam/berlemak, kopi, rokok, alkohol. Kelola stres.",
+        "farmasi": [
+          {"nama": "Antasida doen tab kunyah", "dosis": "3 x 1 tab, 1 jam sebelum makan", "durasi": "5 hari", "default": true},
+          {"nama": "Omeprazol 20 mg kaps", "dosis": "1 x 1 kaps, 30 menit sebelum makan pagi", "durasi": "7-14 hari", "default": true},
+          {"nama": "Domperidon 10 mg tab", "dosis": "3 x 1 tab sebelum makan (bila mual)", "durasi": "3-5 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan"],
+        "edukasi": ["Jangan telat makan", "Hindari obat NSAID tanpa resep"],
+        "rujukan": ["Tanda alarm: muntah darah, BAB hitam, BB turun tanpa sebab, anemia, sulit menelan", "Usia > 55 tahun dengan keluhan baru", "Tidak membaik setelah terapi"]
+      }
+    },
+    {
+      "id": "gerd", "nama": "Gastroesophageal Reflux Disease (GERD)", "icd10": "K21.9", "prevalensi_relatif": 1.5,
+      "profil": {"dada_panas": 0.9, "asam_naik": 0.85, "nyeri_ulu_hati": 0.5, "mulut_pahit": 0.5, "batuk": 0.2, "batuk_kering": 0.15, "suara_serak": 0.15, "mual": 0.3, "perut_kembung": 0.3, "nyeri_dada": 0.3, "sulit_menelan": 0.15},
+      "tatalaksana": {
+        "non_farmakologi": "Tinggikan kepala saat tidur, jangan berbaring 2-3 jam setelah makan, kurangi kopi/cokelat/berlemak, turunkan berat badan, berhenti merokok.",
+        "farmasi": [
+          {"nama": "Omeprazol 20 mg kaps", "dosis": "2 x 1 kaps sebelum makan", "durasi": "14 hari (PPI test, verifikasi PPK)", "default": true},
+          {"nama": "Antasida doen tab kunyah", "dosis": "3 x 1 tab bila perlu", "durasi": "5 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan; evaluasi respons PPI"],
+        "edukasi": ["Modifikasi gaya hidup adalah kunci", "Kontrol setelah 2 minggu"],
+        "rujukan": ["Tanda alarm (disfagia progresif, BB turun, perdarahan)", "Tidak respons PPI", "Nyeri dada: singkirkan penyebab jantung"]
+      }
+    },
+    {
+      "id": "gea", "nama": "Diare akut / Gastroenteritis", "icd10": "A09", "prevalensi_relatif": 3,
+      "profil": {"diare": 0.98, "mual": 0.5, "muntah": 0.5, "nyeri_perut": 0.7, "demam": 0.35, "lemas": 0.5, "perut_kembung": 0.3, "nafsu_makan_turun": 0.3},
+      "tatalaksana": {
+        "non_farmakologi": "Rehidrasi oral, lanjutkan makan porsi kecil, nilai derajat dehidrasi.",
+        "farmasi": [
+          {"nama": "Oralit 200 mL", "dosis": "Minum setiap selesai BAB cair (dewasa sesuai kebutuhan)", "durasi": "Sampai diare berhenti", "default": true},
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab (bila demam)", "durasi": "3 hari", "default": false},
+          {"nama": "Antibiotik", "dosis": "Hanya untuk disentri/kolera sesuai PPK", "durasi": "-", "default": false, "catatan": "Tidak rutin untuk diare akut cair."}
+        ],
+        "pemeriksaan_penunjang": ["Feses rutin bila diare berdarah/berlendir atau > 3 hari"],
+        "edukasi": ["Cuci tangan pakai sabun", "Air minum matang, makanan higienis", "Kenali tanda dehidrasi"],
+        "rujukan": ["Dehidrasi berat / tidak bisa minum", "BAB berdarah dengan keadaan umum buruk", "Muntah terus-menerus"]
+      }
+    },
+    {
+      "id": "hipertensi", "nama": "Hipertensi esensial", "icd10": "I10", "prevalensi_relatif": 6,
+      "profil": {"td_tinggi": 0.9, "nyeri_tengkuk": 0.55, "nyeri_kepala": 0.5, "pusing": 0.5, "berdebar": 0.2, "telinga_berdenging": 0.15, "pandangan_kabur": 0.1},
+      "tatalaksana": {
+        "non_farmakologi": "Diet rendah garam, perbanyak sayur-buah, aktivitas fisik teratur, turunkan BB, berhenti merokok, batasi alkohol.",
+        "farmasi": [
+          {"nama": "Amlodipin 5 mg tab", "dosis": "1 x 1 tab pagi", "durasi": "30 hari", "default": false, "catatan": "Mulai setelah diagnosis ditegakkan (pengukuran ulang) sesuai PPK."},
+          {"nama": "Hidroklorotiazid 25 mg tab", "dosis": "1 x 1/2-1 tab pagi", "durasi": "30 hari", "default": false, "catatan": "Alternatif lini pertama."}
+        ],
+        "pemeriksaan_penunjang": ["Pengukuran TD ulang", "Gula darah, profil lipid, fungsi ginjal, urinalisis", "EKG bila tersedia"],
+        "edukasi": ["Minum obat teratur walau tidak ada keluhan", "Kontrol tekanan darah rutin"],
+        "rujukan": ["TD >= 180/120 dengan tanda kerusakan organ (krisis hipertensi)", "Hipertensi tidak terkontrol dengan terapi kombinasi", "Curiga hipertensi sekunder"]
+      }
+    },
+    {
+      "id": "dm_tipe2", "nama": "Diabetes melitus tipe 2 (terduga)", "icd10": "E11.9", "prevalensi_relatif": 3,
+      "profil": {"sering_haus": 0.7, "sering_kencing": 0.75, "sering_lapar": 0.5, "berat_badan_turun": 0.4, "kesemutan": 0.45, "lemas": 0.5, "luka_sulit_sembuh": 0.3, "pandangan_kabur": 0.25},
+      "tatalaksana": {
+        "non_farmakologi": "Edukasi diet (3J: jadwal, jumlah, jenis), aktivitas fisik 150 menit/minggu, perawatan kaki.",
+        "farmasi": [
+          {"nama": "Metformin 500 mg tab", "dosis": "1-2 x 1 tab sesudah makan", "durasi": "30 hari", "default": false, "catatan": "Mulai setelah diagnosis terkonfirmasi (GDP/GD2PP/HbA1c). Cek fungsi ginjal."}
+        ],
+        "pemeriksaan_penunjang": ["Gula darah puasa & 2 jam PP", "HbA1c bila tersedia", "Fungsi ginjal, profil lipid"],
+        "edukasi": ["Pantau gula darah", "Kenali tanda hipoglikemia", "Periksa kaki setiap hari"],
+        "rujukan": ["Komplikasi akut (KAD, hipoglikemia berat)", "Komplikasi kronis (ulkus, retinopati, nefropati)", "Tidak terkontrol dengan terapi oral"]
+      }
+    },
+    {
+      "id": "isk", "nama": "Infeksi saluran kemih", "icd10": "N39.0", "prevalensi_relatif": 1.5,
+      "profil": {"nyeri_kencing": 0.9, "sering_kencing": 0.8, "anyang": 0.7, "nyeri_perut": 0.4, "nyeri_pinggang": 0.25, "demam": 0.3, "kencing_keruh": 0.4, "mual": 0.1},
+      "tatalaksana": {
+        "non_farmakologi": "Minum air putih yang banyak, jangan menahan kencing, kebersihan area genital.",
+        "farmasi": [
+          {"nama": "Siprofloksasin 500 mg tab", "dosis": "2 x 1 tab", "durasi": "3 hari (sistitis tanpa komplikasi, verifikasi PPK)", "default": false, "catatan": "Pilih SATU antibiotik sesuai PPK. Hindari pada kehamilan."},
+          {"nama": "Kotrimoksazol 960 mg tab", "dosis": "2 x 1 tab", "durasi": "3 hari (verifikasi PPK)", "default": false, "catatan": "Alternatif. Cek alergi sulfa."},
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab (bila nyeri/demam)", "durasi": "3 hari", "default": true}
+        ],
+        "pemeriksaan_penunjang": ["Urinalisis", "Kultur urin bila berulang/komplikata"],
+        "edukasi": ["Habiskan antibiotik", "Cebok dari depan ke belakang"],
+        "rujukan": ["Curiga pielonefritis (demam tinggi, nyeri pinggang, menggigil)", "ISK pada kehamilan, pria, atau berulang", "Tidak membaik setelah terapi"]
+      }
+    },
+    {
+      "id": "myalgia", "nama": "Myalgia (pegal linu akut)", "icd10": "M79.1", "prevalensi_relatif": 5,
+      "profil": {"nyeri_otot": 0.95, "lemas": 0.3, "nyeri_sendi": 0.2, "nyeri_tengkuk": 0.3},
+      "tatalaksana": {
+        "non_farmakologi": "Istirahat, kompres hangat, peregangan ringan, ergonomi kerja.",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila nyeri)", "durasi": "3-5 hari", "default": true},
+          {"nama": "Ibuprofen 400 mg tab", "dosis": "3 x 1 tab sesudah makan", "durasi": "3 hari", "default": false, "catatan": "Hindari pada gastritis, gangguan ginjal, curiga dengue."}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan"],
+        "edukasi": ["Hindari aktivitas berlebihan", "Postur tubuh yang benar"],
+        "rujukan": ["Kelemahan otot progresif", "Nyeri berat tidak membaik / curiga penyebab sistemik"]
+      }
+    },
+    {
+      "id": "tth", "nama": "Tension-type headache", "icd10": "G44.2", "prevalensi_relatif": 3,
+      "profil": {"nyeri_kepala": 0.95, "kepala_terikat": 0.7, "nyeri_tengkuk": 0.5, "pusing": 0.3, "fotofobia": 0.1},
+      "tatalaksana": {
+        "non_farmakologi": "Manajemen stres, tidur cukup, relaksasi, pijat/kompres hangat leher.",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "3 x 1 tab sesudah makan (bila nyeri)", "durasi": "3 hari", "default": true},
+          {"nama": "Ibuprofen 400 mg tab", "dosis": "3 x 1 tab sesudah makan (bila nyeri)", "durasi": "3 hari", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan"],
+        "edukasi": ["Hindari penggunaan analgesik berlebihan (medication-overuse headache)", "Catat pola dan pencetus nyeri"],
+        "rujukan": ["Red flag nyeri kepala: mendadak sangat hebat, defisit neurologis, demam + kaku kuduk, onset baru usia > 50"]
+      }
+    },
+    {
+      "id": "migren", "nama": "Migren", "icd10": "G43.9", "prevalensi_relatif": 1,
+      "profil": {"nyeri_kepala": 0.95, "nyeri_kepala_sebelah": 0.8, "mual": 0.6, "muntah": 0.3, "fotofobia": 0.6, "pusing": 0.2},
+      "tatalaksana": {
+        "non_farmakologi": "Istirahat di ruangan gelap dan tenang, hindari pencetus (kurang tidur, telat makan, stres).",
+        "farmasi": [
+          {"nama": "Paracetamol 500 mg tab", "dosis": "1-2 tab saat serangan (maks sesuai PPK)", "durasi": "Bila perlu", "default": true},
+          {"nama": "Ibuprofen 400 mg tab", "dosis": "1 tab saat serangan, sesudah makan", "durasi": "Bila perlu", "default": false},
+          {"nama": "Metoklopramid 10 mg tab", "dosis": "1 tab (bila mual)", "durasi": "Bila perlu", "default": false}
+        ],
+        "pemeriksaan_penunjang": ["Umumnya tidak diperlukan"],
+        "edukasi": ["Buat buku harian nyeri kepala", "Hindari pencetus"],
+        "rujukan": ["Red flag nyeri kepala", "Migren kronis / sering kambuh tidak terkontrol"]
+      }
+    },
+    {
+      "id": "vertigo", "nama": "Vertigo (BPPV)", "icd10": "H81.1", "prevalensi_relatif": 1,
+      "profil": {"pusing_berputar": 0.95, "mual": 0.65, "muntah": 0.4, "telinga_berdenging": 0.1, "pusing": 0.4},
+      "tatalaksana": {
+        "non_farmakologi": "Manuver reposisi (Epley) bila BPPV; bangun dari tidur perlahan.",
+        "farmasi": [
+          {"nama": "Betahistin mesilat 6 mg tab", "dosis": "3 x 1 tab", "durasi": "5-7 hari (verifikasi PPK)", "default": true},
+          {"nama": "Dimenhidrinat 50 mg tab", "dosis": "3 x 1 tab (bila mual)", "durasi": "3 hari", "default": false, "catatan": "Menyebabkan kantuk"}
+        ],
+        "pemeriksaan_penunjang": ["Tes Dix-Hallpike", "Pemeriksaan neurologis untuk menyingkirkan vertigo sentral"],
+        "edukasi": ["Hindari gerakan kepala mendadak", "Latihan Brandt-Daroff"],
+        "rujukan": ["Curiga vertigo sentral (defisit neurologis, sulit berjalan, bicara pelo)", "Tidak membaik setelah terapi"]
+      }
+    }
+  ]
+}

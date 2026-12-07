@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230f766e%22/%3E%3C/svg%3E">
+<title>Smart RME &amp; CDSS Anamnesis</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">RME</span><span>Smart RME · CDSS Anamnesis</span></div>
+  <span class="topbar-note">Kelompok 1 · ML for Medical Data</span>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1><span class="ico" data-ico="brain"></span>Smart RME &amp; CDSS Anamnesis</h1>
+    <p class="sub">Pemeriksaan Dokter Terintegrasi Speech Recognition (Whisper), NLP NegEx, dan Prediksi Klinis PPK FKTP</p>
+    <div class="pills">
+      <span class="pill pill-ok" id="pillEngine"><span class="dot"></span>Python ML Engine: memeriksa…</span>
+      <span class="pill" id="pillStt"><span class="dot"></span>Whisper: memeriksa…</span>
+      <button class="pill pill-btn" id="btnHistory"><span class="ico" data-ico="history"></span>Riwayat Anamnesis</button>
+      <button class="pill pill-btn" id="btnModelInfo"><span class="ico" data-ico="info"></span>Info Model</button>
+      <button class="pill pill-btn" id="btnNewSession"><span class="ico" data-ico="refresh"></span>Sesi Baru</button>
+    </div>
+  </section>
+
+  <section class="card meta">
+    <div class="field">
+      <label><span class="ico" data-ico="user"></span>Pilih Pasien Terdaftar:</label>
+      <div class="row-inline">
+        <select id="selPatient"></select>
+        <button class="btn-icon" id="btnAddPatient" title="Pasien baru">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <label><span class="ico" data-ico="user"></span>Dokter Pemeriksa:</label>
+      <select id="selDoctor"></select>
+    </div>
+    <div class="field">
+      <label>Tanggal &amp; Waktu:</label>
+      <input id="clock" readonly>
+    </div>
+  </section>
+
+  <nav class="steps">
+    <button class="step active" data-step="1">
+      <span class="num">1</span>
+      <span><b>Langkah 1: Rekam Suara &amp; Validasi Keluhan</b><small>Speech-to-Text Whisper, NegEx Indonesia &amp; Verifikasi Gejala</small></span>
+    </button>
+    <button class="step" data-step="2">
+      <span class="num">2</span>
+      <span><b>Langkah 2: Tanda Vital &amp; Rekomendasi Terapi</b><small>Top-3 CDSS Diagnosis, Pedoman PPK IDI &amp; Resep</small></span>
+    </button>
+  </nav>
+
+  <!-- ============================== LANGKAH 1 ============================== -->
+  <div id="step1" class="stepview">
+    <div class="grid2">
+      <div>
+        <section class="card">
+          <div class="card-head">
+            <h2><span class="ico" data-ico="mic"></span>Perekam Audio Konsultasi</h2>
+            <span class="tag" id="sttTag">Whisper</span>
+          </div>
+          <div class="seg-toggle" role="tablist">
+            <button class="active" data-engine="whisper">Whisper lokal (privat)</button>
+            <button data-engine="browser">Browser (cepat, butuh internet)</button>
+          </div>
+          <div class="recbox">
+            <button class="micbtn" id="btnMic" title="Mulai / hentikan rekaman"><span class="ico" data-ico="mic"></span></button>
+            <div class="timer" id="timer">00:00</div>
+            <div class="meter"><div id="meterBar"></div></div>
+            <div class="recstatus" id="recStatus">Klik mikrofon untuk mulai merekam percakapan anamnesis.</div>
+          </div>
+
+          <details class="collapse">
+            <summary><span class="ico" data-ico="upload"></span>Unggah File Audio / Input Manual</summary>
+            <div class="collapse-body">
+              <label class="lbl">Pilih File Rekaman (.wav, .webm, .mp3, .m4a):</label>
+              <input type="file" id="fileAudio" accept=".wav,.webm,.mp3,.m4a,.ogg,.flac,audio/*">
+              <label class="lbl">Atau Ketik / Salin Keluhan Pasien:</label>
+              <textarea id="manualText" rows="3" placeholder="Contoh: Batuk pilek sudah 3 hari, tenggorokan sakit. Ada demam? Nggak dok."></textarea>
+              <button class="btn btn-gray" id="btnProcessManual"><span class="ico" data-ico="bolt"></span>Proses File / Teks Manual</button>
+            </div>
+          </details>
+
+          <div class="card-head mt">
+            <h3>Hasil Transkripsi &amp; Highlight Gejala:</h3>
+            <span class="muted" id="procTime">Waktu Proses: 0.00 detik</span>
+          </div>
+          <div class="transcript" id="transcript"><span class="placeholder">Transkrip akan muncul di sini secara langsung…</span></div>
+          <textarea class="transcript-edit hidden" id="transcriptEdit" rows="6"></textarea>
+          <div class="tools">
+            <button class="btn-link" id="btnEdit">Edit transkrip</button>
+            <button class="btn-link" id="btnCopy">Salin</button>
+            <button class="btn-link danger" id="btnClear">Hapus</button>
+            <span class="muted small" id="nlpEngine"></span>
+          </div>
+          <div class="legend">
+            <span class="hl hl-gejala st-positif">Hijau</span> = Gejala positif
+            <span class="hl hl-gejala st-negatif">Merah Coret</span> = Disangkal (NegEx)
+            <span class="hl hl-gejala st-tanya">Abu</span> = Ditanyakan
+            <span class="hl hl-durasi">Durasi</span>
+            <span class="hl hl-umur">Umur/Vital</span>
+            <span class="hl hl-lokasi">Lokasi</span>
+            <span class="hl hl-riwayat">Riwayat</span>
+            <span class="hl hl-obat">Obat</span>
+            <span class="hl hl-alergi">Alergi</span>
+            <span class="hl hl-karakteristik">Karakteristik</span>
+            <span class="hl hl-pencetus">Pencetus</span>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <div class="card-head">
+            <h2><span class="ico" data-ico="list"></span>Ringkasan Anamnesis Terstruktur</h2>
+            <span class="tag tag-live" id="slotLive">Otomatis</span>
+          </div>
+          <p class="muted small">Kata penting dari transkrip dikumpulkan dan dikategorikan otomatis. Klik × untuk membuang item yang keliru.</p>
+          <div id="slots" class="slots"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="ico" data-ico="usercheck"></span>Validasi Klinis Dokter (Human-in-the-Loop)</h2>
+        <span class="tag tag-solid">Wajib Validasi</span>
+      </div>
+      <p class="muted small">Klik chip untuk mengubah status: <b>✓ ada</b> → <b>✗ disangkal</b> → <b>○ abaikan</b>. Dokter memiliki wewenang penuh untuk menerima, membatalkan, atau menambah keluhan sebelum AI menjalankan prediksi.</p>
+
+      <div class="vgroup">
+        <div class="vhead"><span class="ok-text"><span class="ico" data-ico="check"></span>Gejala Terdeteksi Positif:</span><button class="btn-link" id="btnCheckAll">Centang Semua</button></div>
+        <div class="chips" id="chipsPos"><span class="empty">Belum ada gejala terdeteksi.</span></div>
+      </div>
+      <div class="vgroup">
+        <div class="vhead"><span class="ask-text"><span class="ico" data-ico="help"></span>Gejala Ditanyakan (belum terjawab):</span><span class="muted small">Klik bila pasien mengonfirmasi</span></div>
+        <div class="chips" id="chipsAsk"><span class="empty">Tidak ada.</span></div>
+      </div>
+      <div class="vgroup">
+        <div class="vhead"><span class="neg-text"><span class="ico" data-ico="ban"></span>Gejala Disangkal Pasien (NegEx):</span><span class="muted small">Dipakai sebagai bukti negatif</span></div>
+        <div class="chips" id="chipsNeg"><span class="empty">Tidak ada gejala yang disangkal (NegEx).</span></div>
+      </div>
+      <div class="vgroup">
+        <div class="vhead"><span><span class="ico" data-ico="plus"></span>Tambah Gejala Lain yang Belum Terucap:</span></div>
+        <div class="row-inline">
+          <select id="selAddSymptom"></select>
+          <button class="btn btn-outline" id="btnAddSymptom">+ Tambahkan</button>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>Gejala Siap Diprediksi: <span class="badge" id="readyCount">0 Gejala</span></span>
+        <button class="btn btn-primary" id="btnPredict">Jalankan Prediksi CDSS <span class="ico" data-ico="arrow"></span></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================== LANGKAH 2 ============================== -->
+  <div id="step2" class="stepview hidden">
+    <section class="card">
+      <div class="card-head"><h2><span class="ico" data-ico="heart"></span>Tanda Vital Pasien (Pemeriksaan Fisik)</h2></div>
+      <div class="vitals">
+        <div class="field"><label>Tekanan Darah (TD):</label><div class="unit"><input id="vTD" placeholder="120/80"><span>mmHg</span></div></div>
+        <div class="field"><label>Suhu Tubuh:</label><div class="unit"><input id="vSuhu" inputmode="decimal" placeholder="36.8"><span>°C</span></div></div>
+        <div class="field"><label>Denyut Nadi:</label><div class="unit"><input id="vNadi" inputmode="numeric" placeholder="80"><span>x/mnt</span></div></div>
+        <div class="field"><label>Berat Badan (BB):</label><div class="unit"><input id="vBB" inputmode="decimal" placeholder="60"><span>kg</span></div></div>
+        <div class="field"><label>Tinggi Badan (TB):</label><div class="unit"><input id="vTB" inputmode="decimal" placeholder="165"><span>cm</span></div></div>
+        <div class="field"><label>IMT:</label><div class="imt" id="imt">—</div></div>
+      </div>
+      <p class="muted small" id="vitalNote">Tanda vital ikut menjadi fitur model (suhu ≥ 37,5 °C → demam; TD ≥ 140/90 → TD tinggi).</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="ico" data-ico="chart"></span>Top-3 Prediksi Diagnosis Klinis (CDSS)</h2>
+        <select id="selModel" class="tag-select"></select>
+      </div>
+      <div class="row-inline small muted">
+        <label class="switch"><input type="checkbox" id="chkPrior" checked> Koreksi prevalensi kasus FKTP</label>
+      </div>
+      <p class="muted small">Probabilitas dihitung berdasarkan matriks gejala yang dikonfirmasi. Klik salah satu diagnosis untuk menjadikannya <b>Diagnosis Kerja</b>.</p>
+      <div id="alerts"></div>
+      <div id="dxList"><div class="empty">Jalankan prediksi dari Langkah 1.</div></div>
+      <div class="field mt">
+        <label>Diagnosis lain (pilih manual oleh dokter):</label>
+        <select id="selManualDx"></select>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="ico" data-ico="pill"></span>Tatalaksana &amp; Terapi PPK FKTP</h2>
+        <span class="tag">Draf PPK · verifikasi dokter</span>
+      </div>
+      <div id="therapy"><div class="empty">Pilih diagnosis kerja.</div></div>
+      <div class="field mt">
+        <label>Catatan Tambahan Dokter / Instruksi Khusus:</label>
+        <textarea id="doctorNote" rows="3" placeholder="Contoh: Diet rendah purin, perbanyak istirahat tirah baring, kontrol tensi 1 minggu lagi."></textarea>
+      </div>
+      <label class="verify"><input type="checkbox" id="chkVerify"> Saya, dokter pemeriksa, telah memverifikasi transkrip, gejala, diagnosis kerja, dan terapi sebelum disimpan ke RME.</label>
+      <div class="footer-bar">
+        <button class="btn btn-outline" id="btnBack"><span class="ico" data-ico="back"></span>Kembali ke Validasi Gejala</button>
+        <button class="btn btn-primary" id="btnSave"><span class="ico" data-ico="save"></span>Simpan ke Rekam Medis (RME)</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="disclaimer">Sistem ini adalah <b>Clinical Decision Support System</b>: menyarankan, bukan memutuskan. Keputusan akhir ada pada dokter. Prototipe akademik — bukan perangkat medis tersertifikasi.</p>
+</main>
+
+<!-- ============================== MODAL ============================== -->
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button class="btn-icon" id="modalClose">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

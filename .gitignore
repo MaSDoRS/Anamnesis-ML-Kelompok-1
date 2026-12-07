@@ -1,0 +1,29 @@
+# Virtual environment (dibuat otomatis oleh run.bat)
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Model Whisper (~460 MB, melebihi batas GitHub; diunduh otomatis saat pertama jalan)
+anamnesis_cdss/models/whisper/
+
+# Model IndoBERT hasil fine-tune (besar; latih ulang dengan tools/train_ner_indobert.py)
+anamnesis_cdss/models/indobert-ner/
+
+# Database rekam medis lokal (berisi data pasien; dibuat ulang otomatis dengan data demo)
+anamnesis_cdss/data/*.sqlite3
+anamnesis_cdss/data/*.sqlite3-journal
+
+# Sertifikat HTTPS self-signed yang dibuat otomatis
+*.pem
+*.key
+*.crt
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

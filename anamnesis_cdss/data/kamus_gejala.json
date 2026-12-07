@@ -1,0 +1,180 @@
+{
+  "_catatan": "Kamus bahasa awam -> istilah medis (tahap Normalisasi). Boleh diedit kelompok/dokter. Frasa ditulis huruf kecil; reduplikasi (muntah-muntah) dan akhiran -nya otomatis dinormalisasi. Setelah mengubah daftar 'gejala', jalankan ulang train_model.py.",
+
+  "gejala": {
+    "demam":              {"label": "Demam", "sistem": "Umum", "frasa": ["demam", "meriang", "panas", "badan panas", "panas badan", "badan anget", "badan hangat", "anget", "sumeng", "greges", "nggreges", "febris", "panas tinggi", "demam tinggi", "suhu tinggi", "suhu naik"]},
+    "menggigil":          {"label": "Menggigil", "sistem": "Umum", "frasa": ["menggigil", "mengigil", "panas dingin", "kedinginan", "gemetar kedinginan", "badan gemetar"]},
+    "lemas":              {"label": "Lemas", "sistem": "Umum", "frasa": ["lemas", "lemes", "lesu", "letih", "loyo", "lunglai", "lemah", "tidak bertenaga", "nggak bertenaga", "gak bertenaga", "cepat capek", "gampang capek", "cepat lelah", "mudah lelah", "gampang lelah", "capek"]},
+    "nafsu_makan_turun":  {"label": "Nafsu makan menurun", "sistem": "Umum", "frasa": ["nafsu makan turun", "nafsu makan menurun", "nafsu makan berkurang", "nafsu makan kurang", "nafsu makan hilang", "tidak nafsu makan", "nggak nafsu makan", "gak nafsu makan", "enggak nafsu makan", "tidak ada nafsu makan", "nggak ada nafsu makan", "males makan", "malas makan", "tidak selera makan", "nggak selera makan", "gak selera makan", "susah makan", "tidak mau makan", "nggak mau makan", "anoreksia"]},
+    "berat_badan_turun":  {"label": "Berat badan turun", "sistem": "Umum", "frasa": ["berat badan turun", "berat badan menurun", "berat badan berkurang", "turun berat badan", "bb turun", "berat turun", "makin kurus", "tambah kurus", "semakin kurus", "badan kurus"]},
+    "keringat_malam":     {"label": "Keringat malam", "sistem": "Umum", "frasa": ["keringat malam", "keringatan malam", "berkeringat malam", "keringat dingin malam", "keluar keringat malam"]},
+    "nyeri_otot":         {"label": "Nyeri otot / pegal", "sistem": "Muskuloskeletal", "frasa": ["pegal", "pegel", "pegal linu", "pegel linu", "linu", "mialgia", "myalgia", "badan sakit semua", "sakit badan", "badan remuk", "kaku otot"]},
+    "nyeri_sendi":        {"label": "Nyeri sendi", "sistem": "Muskuloskeletal", "frasa": ["artralgia", "sendi linu", "persendian sakit"]},
+
+    "batuk":              {"label": "Batuk", "sistem": "Respirasi", "frasa": ["batuk", "watuk", "uhuk"]},
+    "batuk_berdahak":     {"label": "Batuk berdahak", "sistem": "Respirasi", "frasa": ["batuk berdahak", "berdahak", "dahak", "riak", "reak", "grok", "batuk grok", "batuk berlendir", "ada dahak"]},
+    "batuk_kering":       {"label": "Batuk kering", "sistem": "Respirasi", "frasa": ["batuk kering", "batuk tanpa dahak", "batuk tidak berdahak", "batuk nggak berdahak", "batuk gak berdahak", "batuk tidak ada dahak", "batuk nggak ada dahak", "dahak tidak keluar", "dahak nggak keluar"]},
+    "batuk_lama":         {"label": "Batuk lama (>= 2 minggu)", "sistem": "Respirasi", "frasa": ["batuk lama", "batuk menahun", "batuk berbulan-bulan", "batuk berminggu-minggu", "batuk tidak sembuh", "batuk nggak sembuh", "batuk gak sembuh", "batuk enggak sembuh", "batuk tidak kunjung sembuh", "batuk nggak kunjung sembuh"]},
+    "batuk_darah":        {"label": "Batuk darah", "sistem": "Respirasi", "frasa": ["batuk darah", "batuk berdarah", "dahak berdarah", "dahak bercampur darah", "dahak ada darah", "hemoptisis", "darah waktu batuk", "darah saat batuk"]},
+    "pilek":              {"label": "Pilek / rinore", "sistem": "Respirasi", "frasa": ["pilek", "meler", "hidung meler", "ingus", "beringus", "ingusan", "keluar ingus", "flu", "rinore", "rinorea"]},
+    "hidung_tersumbat":   {"label": "Hidung tersumbat", "sistem": "Respirasi", "frasa": ["hidung tersumbat", "hidung mampet", "mampet", "hidung buntu", "tersumbat", "susah napas lewat hidung"]},
+    "bersin":             {"label": "Bersin-bersin", "sistem": "Respirasi", "frasa": ["bersin", "wahing"]},
+    "nyeri_tenggorokan":  {"label": "Nyeri tenggorokan", "sistem": "Respirasi", "frasa": ["radang tenggorokan", "amandel bengkak", "amandel", "radang"]},
+    "sulit_menelan":      {"label": "Nyeri / sulit menelan", "sistem": "Respirasi", "frasa": ["susah menelan", "sulit menelan", "sakit menelan", "nyeri menelan", "perih menelan", "tidak bisa menelan", "nggak bisa menelan", "susah nelan", "sakit nelan", "nggak bisa nelan", "gak bisa nelan", "perih nelan"]},
+    "sesak_napas":        {"label": "Sesak napas", "sistem": "Respirasi", "frasa": ["sesak", "sesak napas", "sesak nafas", "sesek", "napas berat", "nafas berat", "susah napas", "susah nafas", "sulit bernapas", "sulit bernafas", "napas pendek", "nafas pendek", "ngos-ngosan", "engap", "napas sesak", "nafas sesak", "tidak bisa napas", "nggak bisa napas", "gak bisa napas"]},
+    "mengi":              {"label": "Mengi (wheezing)", "sistem": "Respirasi", "frasa": ["mengi", "ngik", "bunyi ngik", "napas berbunyi", "nafas berbunyi", "napas bunyi", "nafas bunyi", "wheezing", "bengek"]},
+    "suara_serak":        {"label": "Suara serak", "sistem": "Respirasi", "frasa": ["serak", "suara serak", "suara hilang", "suara habis", "parau"]},
+
+    "nyeri_dada":         {"label": "Nyeri dada", "sistem": "Kardiovaskular", "frasa": ["nyeri dada", "sakit dada", "dada tertindih", "dada seperti ditindih"]},
+    "berdebar":           {"label": "Jantung berdebar", "sistem": "Kardiovaskular", "frasa": ["berdebar", "deg-degan", "dada berdebar", "jantung berdebar", "palpitasi", "jantung berdetak kencang", "jantung deg-degan", "dag dig dug"]},
+    "nyeri_tengkuk":      {"label": "Tengkuk berat / kaku", "sistem": "Kardiovaskular", "frasa": ["tengkuk", "kaku leher belakang"]},
+    "td_tinggi":          {"label": "Tekanan darah tinggi (terukur)", "sistem": "Kardiovaskular", "frasa": ["tensi tinggi", "tensi naik", "tekanan darah tinggi", "tekanan darah naik", "tensinya tinggi", "tensi saya tinggi"]},
+
+    "nyeri_kepala":       {"label": "Nyeri kepala", "sistem": "Neurologi", "frasa": ["sakit kepala", "nyeri kepala", "sefalgia", "cephalgia"]},
+    "nyeri_kepala_sebelah": {"label": "Nyeri kepala sebelah", "sistem": "Neurologi", "frasa": ["sakit kepala sebelah", "nyeri kepala sebelah", "kepala sebelah", "migren", "migrain", "sakit separuh kepala", "kepala separuh", "separuh kepala"]},
+    "kepala_terikat":     {"label": "Kepala terasa diikat / berat", "sistem": "Neurologi", "frasa": ["diikat", "kepala diikat", "kepala seperti diikat", "kepala diikat tali"]},
+    "pusing":             {"label": "Pusing", "sistem": "Neurologi", "frasa": ["pusing", "puyeng", "mumet", "pening", "kliyengan", "keleyengan", "kepala pusing", "pusing kepala", "kepala keliyengan"]},
+    "pusing_berputar":    {"label": "Pusing berputar (vertigo)", "sistem": "Neurologi", "frasa": ["pusing berputar", "pusing muter", "kepala muter", "kepala berputar", "ruangan berputar", "ruangan muter", "dunia berputar", "sekeliling berputar", "vertigo", "muter", "berputar"]},
+    "telinga_berdenging": {"label": "Telinga berdenging", "sistem": "Neurologi", "frasa": ["tinitus", "tinnitus", "telinga berdenging", "kuping berdenging", "telinga berdengung", "kuping berdengung", "telinga mendenging", "kuping mendenging"]},
+    "fotofobia":          {"label": "Silau / tidak tahan cahaya", "sistem": "Neurologi", "frasa": ["silau", "tidak tahan cahaya", "nggak tahan cahaya", "gak tahan cahaya", "sensitif cahaya", "takut cahaya", "fotofobia", "mata silau"]},
+
+    "mual":               {"label": "Mual", "sistem": "Gastrointestinal", "frasa": ["mual", "eneg", "enek", "mau muntah", "pengen muntah", "ingin muntah", "rasa mau muntah", "nausea", "mblenek"]},
+    "muntah":             {"label": "Muntah", "sistem": "Gastrointestinal", "frasa": ["muntah", "vomitus", "jackpot"]},
+    "diare":              {"label": "Diare / BAB cair", "sistem": "Gastrointestinal", "frasa": ["diare", "mencret", "menceret", "murus", "bab cair", "berak cair", "buang air besar cair", "bab encer", "berak encer", "tinja cair", "feses cair", "bab terus", "berak terus", "bolak balik bab", "bolak-balik bab"]},
+    "nyeri_ulu_hati":     {"label": "Nyeri ulu hati", "sistem": "Gastrointestinal", "frasa": ["maag kambuh", "sakit maag", "lambung perih", "lambung sakit", "sakit lambung", "nyeri epigastrium", "epigastrium"]},
+    "perut_kembung":      {"label": "Perut kembung / begah", "sistem": "Gastrointestinal", "frasa": ["kembung", "perut kembung", "begah", "sebah", "perut penuh", "cepat kenyang", "sendawa", "sering sendawa", "sering kentut"]},
+    "nyeri_perut":        {"label": "Nyeri perut", "sistem": "Gastrointestinal", "frasa": ["sakit perut", "nyeri perut", "mules", "mulas", "melilit", "kram perut", "perut melilit"]},
+    "sembelit":           {"label": "Sulit BAB / sembelit", "sistem": "Gastrointestinal", "frasa": ["sembelit", "konstipasi", "susah bab", "sulit bab", "susah berak", "susah buang air besar", "tidak bisa bab", "nggak bisa bab", "gak bisa bab", "belum bab", "bab keras", "bab tidak lancar", "bab nggak lancar", "bab gak lancar"]},
+    "dada_panas":         {"label": "Rasa panas/terbakar di dada (heartburn)", "sistem": "Gastrointestinal", "frasa": ["heartburn", "dada terbakar", "rasa terbakar di dada", "panas di dada", "dada panas"]},
+    "asam_naik":          {"label": "Asam lambung naik (regurgitasi)", "sistem": "Gastrointestinal", "frasa": ["asam lambung naik", "asam naik", "asam lambung", "mulut asam", "rasa asam di mulut", "regurgitasi", "naik ke tenggorokan", "cairan asam"]},
+    "mulut_pahit":        {"label": "Mulut terasa pahit", "sistem": "Gastrointestinal", "frasa": ["mulut pahit", "lidah pahit", "pahit di mulut", "pahit"]},
+
+    "nyeri_kencing":      {"label": "Nyeri saat berkemih", "sistem": "Urogenital", "frasa": ["disuria", "kencing perih", "anyang-anyangan", "anyangan"]},
+    "sering_kencing":     {"label": "Sering berkemih", "sistem": "Urogenital", "frasa": ["sering kencing", "sering pipis", "kencing terus", "pipis terus", "bolak balik kencing", "bolak balik pipis", "bolak-balik kencing", "bolak-balik pipis", "sering buang air kecil", "sering bak", "kencing malam", "pipis malam", "beser", "poliuria", "nokturia"]},
+    "anyang":             {"label": "Berkemih tidak tuntas", "sistem": "Urogenital", "frasa": ["kencing tidak tuntas", "kencing nggak tuntas", "kencing gak tuntas", "pipis tidak tuntas", "pipis nggak tuntas", "kencing tidak lampias", "kencing nggak lampias", "kencing sedikit-sedikit", "pipis sedikit-sedikit", "tidak puas kencing", "kencing tidak lancar", "kencing nggak lancar", "tidak tuntas"]},
+    "nyeri_pinggang":     {"label": "Nyeri pinggang / punggung", "sistem": "Urogenital", "frasa": ["sakit pinggang", "nyeri pinggang", "boyok", "encok", "sakit punggung"]},
+    "kencing_keruh":      {"label": "Urin keruh / berdarah", "sistem": "Urogenital", "frasa": ["kencing keruh", "pipis keruh", "air kencing keruh", "urin keruh", "kencing berdarah", "pipis berdarah", "kencing merah", "kencing bau", "pipis bau"]},
+
+    "sering_haus":        {"label": "Sering haus", "sistem": "Metabolik", "frasa": ["sering haus", "haus terus", "cepat haus", "gampang haus", "mudah haus", "haus banget", "banyak minum", "polidipsia"]},
+    "sering_lapar":       {"label": "Sering lapar", "sistem": "Metabolik", "frasa": ["sering lapar", "cepat lapar", "lapar terus", "gampang lapar", "mudah lapar", "banyak makan", "polifagia"]},
+    "kesemutan":          {"label": "Kesemutan / kebas", "sistem": "Metabolik", "frasa": ["kesemutan", "semutan", "kebas", "baal", "mati rasa"]},
+    "luka_sulit_sembuh":  {"label": "Luka sulit sembuh", "sistem": "Metabolik", "frasa": ["luka sulit sembuh", "luka susah sembuh", "luka tidak sembuh", "luka nggak sembuh", "luka gak sembuh", "luka lama sembuh", "luka lama kering", "luka nggak kering", "luka tidak kering"]},
+    "pandangan_kabur":    {"label": "Pandangan kabur", "sistem": "Metabolik", "frasa": ["pandangan kabur", "mata kabur", "penglihatan kabur", "buram", "mata buram", "pandangan buram", "berkunang-kunang", "pandangan berkunang"]},
+
+    "ruam_bintik_merah":  {"label": "Bintik / ruam merah", "sistem": "Kulit & Perdarahan", "frasa": ["bintik merah", "bintik bintik merah", "ruam", "ruam merah", "bercak merah", "bintil merah", "petekie", "petechiae"]},
+    "perdarahan":         {"label": "Perdarahan spontan (mimisan/gusi)", "sistem": "Kulit & Perdarahan", "frasa": ["mimisan", "gusi berdarah", "hidung berdarah", "keluar darah dari hidung", "perdarahan", "lebam", "memar", "epistaksis"]},
+    "nyeri_belakang_mata": {"label": "Nyeri belakang mata", "sistem": "Kulit & Perdarahan", "frasa": ["nyeri retroorbital", "retroorbital"]},
+    "gatal_mata_berair":  {"label": "Mata/hidung gatal, berair", "sistem": "Respirasi", "frasa": ["mata gatal", "mata berair", "mata gatal berair", "gatal mata", "hidung gatal", "mata merah gatal"]}
+  },
+
+  "komposisi_nyeri": {
+    "_catatan": "Pola BAGIAN TUBUH + KATA KELUHAN (dua arah, boleh diselingi kata pengisi). Contoh: 'perut saya sakit', 'sakit di bagian perut'.",
+    "aturan": [
+      {"bagian": ["kepala"], "kata": ["sakit", "nyeri", "cekot", "cenut", "senut", "nyut", "nyut-nyutan", "berdenyut", "cekot-cekot"], "gejala": "nyeri_kepala"},
+      {"bagian": ["kepala"], "kata": ["berat", "kencang", "kenceng", "tegang", "ditekan", "tertekan", "diikat"], "gejala": "kepala_terikat"},
+      {"bagian": ["kepala"], "kata": ["pusing", "puyeng", "mumet", "pening", "kliyengan", "keliyengan"], "gejala": "pusing"},
+      {"bagian": ["kepala"], "kata": ["muter", "berputar", "goyang"], "gejala": "pusing_berputar"},
+      {"bagian": ["tenggorokan", "tenggorok", "kerongkongan"], "kata": ["sakit", "nyeri", "perih", "gatal", "panas", "kering", "radang", "meradang", "bengkak"], "gejala": "nyeri_tenggorokan"},
+      {"bagian": ["ulu hati", "uluhati", "lambung", "maag"], "kata": ["sakit", "nyeri", "perih", "melilit", "kambuh", "mual"], "gejala": "nyeri_ulu_hati"},
+      {"bagian": ["ulu hati", "uluhati", "dada"], "kata": ["panas", "terbakar", "membakar"], "gejala": "dada_panas"},
+      {"bagian": ["perut"], "kata": ["sakit", "nyeri", "mules", "mulas", "melilit", "kram", "keram", "cekot", "nyut"], "gejala": "nyeri_perut"},
+      {"bagian": ["perut"], "kata": ["perih"], "gejala": "nyeri_ulu_hati"},
+      {"bagian": ["perut"], "kata": ["kembung", "begah", "sebah", "penuh"], "gejala": "perut_kembung"},
+      {"bagian": ["dada"], "kata": ["sakit", "nyeri", "berat", "tertekan", "ditekan", "tertindih", "ditindih", "ditusuk", "tusuk", "ngilu", "nyeri"], "gejala": "nyeri_dada"},
+      {"bagian": ["dada"], "kata": ["sesak", "sesek", "engap"], "gejala": "sesak_napas"},
+      {"bagian": ["dada", "jantung"], "kata": ["berdebar", "deg-degan", "berdetak"], "gejala": "berdebar"},
+      {"bagian": ["otot", "badan", "tubuh", "betis", "paha", "lengan", "pundak", "bahu"], "kata": ["sakit", "nyeri", "pegal", "pegel", "linu", "ngilu", "kaku", "kram", "keram", "remuk"], "gejala": "nyeri_otot"},
+      {"bagian": ["sendi", "persendian", "lutut", "tulang", "pergelangan", "siku"], "kata": ["sakit", "nyeri", "ngilu", "linu", "kaku", "bengkak", "pegal", "pegel"], "gejala": "nyeri_sendi"},
+      {"bagian": ["pinggang", "punggung", "punggung bawah", "boyok"], "kata": ["sakit", "nyeri", "pegal", "pegel", "linu", "ngilu", "cekot", "kaku"], "gejala": "nyeri_pinggang"},
+      {"bagian": ["tengkuk", "leher belakang", "leher", "kuduk"], "kata": ["sakit", "nyeri", "kaku", "berat", "tegang", "kencang", "kenceng", "pegal", "pegel", "cengeng"], "gejala": "nyeri_tengkuk"},
+      {"bagian": ["belakang mata", "bola mata"], "kata": ["sakit", "nyeri", "pegal", "ngilu", "cekot", "linu"], "gejala": "nyeri_belakang_mata"},
+      {"bagian": ["kencing", "pipis", "bak", "berkemih", "buang air kecil"], "kata": ["sakit", "nyeri", "perih", "panas", "anyang"], "gejala": "nyeri_kencing"},
+      {"bagian": ["mata", "hidung"], "kata": ["gatal", "berair"], "gejala": "gatal_mata_berair"},
+      {"bagian": ["hidung"], "kata": ["tersumbat", "mampet", "buntu"], "gejala": "hidung_tersumbat"},
+      {"bagian": ["telinga", "kuping"], "kata": ["berdenging", "berdengung", "mendenging", "nging"], "gejala": "telinga_berdenging"}
+    ]
+  },
+
+  "implikasi": {
+    "_catatan": "Gejala spesifik otomatis mengaktifkan gejala induknya (hanya untuk status positif).",
+    "batuk_berdahak": ["batuk"],
+    "batuk_kering": ["batuk"],
+    "batuk_lama": ["batuk"],
+    "batuk_darah": ["batuk"],
+    "nyeri_kepala_sebelah": ["nyeri_kepala"],
+    "kepala_terikat": ["nyeri_kepala"]
+  },
+
+  "riwayat_penyakit": {
+    "hipertensi": {"label": "Hipertensi", "frasa": ["hipertensi", "darah tinggi", "punya tensi", "sakit tensi"]},
+    "diabetes": {"label": "Diabetes melitus", "frasa": ["diabetes", "kencing manis", "sakit kencing manis", "sakit gula", "gula darah tinggi", "gula tinggi", "gulanya tinggi", "dm", "gula"]},
+    "asma": {"label": "Asma", "frasa": ["asma", "asthma", "sesak bawaan"]},
+    "maag": {"label": "Gastritis / maag", "frasa": ["maag", "maag kronis", "gerd", "sakit lambung kronis"]},
+    "tb": {"label": "Tuberkulosis (TBC)", "frasa": ["tbc", "tuberkulosis", "tuberculosis", "flek paru", "flek", "paru-paru basah"]},
+    "jantung": {"label": "Penyakit jantung", "frasa": ["penyakit jantung", "sakit jantung", "jantung koroner", "serangan jantung", "jantung bengkak"]},
+    "stroke": {"label": "Stroke", "frasa": ["stroke", "struk"]},
+    "kolesterol": {"label": "Dislipidemia / kolesterol", "frasa": ["kolesterol", "kolestrol", "kolesterol tinggi"]},
+    "asam_urat": {"label": "Asam urat", "frasa": ["asam urat", "gout"]},
+    "tifoid": {"label": "Tifoid", "frasa": ["tifus", "tipes", "tipus", "typhus", "tifoid", "typhoid"]},
+    "dbd": {"label": "DBD / Dengue", "frasa": ["demam berdarah", "dbd", "demam berdarah dengue"]},
+    "ginjal": {"label": "Penyakit ginjal", "frasa": ["sakit ginjal", "gagal ginjal", "batu ginjal", "cuci darah"]},
+    "hepatitis": {"label": "Hepatitis / penyakit hati", "frasa": ["hepatitis", "sakit kuning", "liver", "penyakit hati"]}
+  },
+
+  "obat": {
+    "paracetamol": {"label": "Paracetamol", "kelas": ["paracetamol"], "frasa": ["paracetamol", "parasetamol", "panadol", "sanmol", "pamol", "bodrex", "termorex", "tempra", "sumagesic", "biogesic"]},
+    "ibuprofen": {"label": "Ibuprofen", "kelas": ["nsaid", "ains"], "frasa": ["ibuprofen", "proris", "brufen", "ibu profen"]},
+    "asam_mefenamat": {"label": "Asam mefenamat", "kelas": ["nsaid", "ains"], "frasa": ["asam mefenamat", "ponstan", "mefinal"]},
+    "amoksisilin": {"label": "Amoksisilin", "kelas": ["penisilin", "antibiotik"], "frasa": ["amoxicillin", "amoksisilin", "amoxilin", "amoxsan", "amoxan", "amoxcilin", "amoksilin"]},
+    "ampisilin": {"label": "Ampisilin", "kelas": ["penisilin", "antibiotik"], "frasa": ["ampisilin", "ampicillin"]},
+    "penisilin": {"label": "Penisilin", "kelas": ["penisilin", "antibiotik"], "frasa": ["penisilin", "penicillin", "pinisilin"]},
+    "siprofloksasin": {"label": "Siprofloksasin", "kelas": ["kuinolon", "antibiotik"], "frasa": ["ciprofloxacin", "siprofloksasin", "cipro", "ciprofloksasin"]},
+    "kotrimoksazol": {"label": "Kotrimoksazol", "kelas": ["sulfa", "antibiotik"], "frasa": ["kotrimoksazol", "cotrimoxazole", "bactrim", "sulfa", "sulfonamid"]},
+    "kloramfenikol": {"label": "Kloramfenikol", "kelas": ["antibiotik"], "frasa": ["kloramfenikol", "chloramphenicol"]},
+    "antibiotik": {"label": "Antibiotik (tidak spesifik)", "kelas": ["antibiotik"], "frasa": ["antibiotik", "antibiotika"]},
+    "antasida": {"label": "Antasida", "kelas": ["antasida"], "frasa": ["antasida", "antasid", "promag", "mylanta", "polysilane", "polysilen"]},
+    "omeprazol": {"label": "Omeprazol", "kelas": ["ppi"], "frasa": ["omeprazole", "omeprazol", "lansoprazole", "lansoprazol"]},
+    "ranitidin": {"label": "Ranitidin", "kelas": ["h2 bloker"], "frasa": ["ranitidin", "ranitidine"]},
+    "ctm": {"label": "CTM (klorfeniramin)", "kelas": ["antihistamin"], "frasa": ["ctm", "klorfeniramin", "chlorpheniramine"]},
+    "cetirizine": {"label": "Cetirizine", "kelas": ["antihistamin"], "frasa": ["cetirizine", "setirizin", "cetirizin", "loratadin", "loratadine"]},
+    "obat_flu": {"label": "Obat flu kombinasi (OTC)", "kelas": ["obat flu"], "frasa": ["mixagrip", "decolgen", "procold", "neozep", "inza", "ultraflu", "oskadon", "obat flu"]},
+    "obat_batuk": {"label": "Obat batuk (OTC)", "kelas": ["obat batuk"], "frasa": ["obh", "obat batuk hitam", "komix", "siladex", "obat batuk", "woods", "konidin"]},
+    "herbal": {"label": "Herbal / jamu", "kelas": ["herbal"], "frasa": ["tolak angin", "antangin", "jamu", "herbal"]},
+    "metformin": {"label": "Metformin", "kelas": ["antidiabetes"], "frasa": ["metformin"]},
+    "amlodipin": {"label": "Amlodipin", "kelas": ["antihipertensi"], "frasa": ["amlodipin", "amlodipine"]},
+    "kaptopril": {"label": "Kaptopril", "kelas": ["antihipertensi", "ace inhibitor"], "frasa": ["captopril", "kaptopril"]},
+    "salbutamol": {"label": "Salbutamol", "kelas": ["bronkodilator"], "frasa": ["salbutamol", "ventolin", "inhaler"]},
+    "oralit": {"label": "Oralit", "kelas": ["oralit"], "frasa": ["oralit"]},
+    "obat_warung": {"label": "Obat warung (tidak spesifik)", "kelas": [], "frasa": ["obat warung", "obat apotek", "obat bebas"]}
+  },
+
+  "sosial": {
+    "merokok": {"label": "Merokok", "frasa": ["merokok", "rokok", "ngerokok", "perokok", "ngudud", "vape", "vapor", "rokok elektrik"]},
+    "alkohol": {"label": "Konsumsi alkohol", "frasa": ["alkohol", "miras", "minuman keras", "minum keras"]},
+    "kontak_tb": {"label": "Kontak dengan penderita TBC", "frasa": ["kontak tbc", "serumah tbc", "tetangga tbc", "keluarga tbc"]}
+  },
+
+  "karakteristik": ["hilang timbul", "terus-menerus", "terus menerus", "berdenyut", "nyut-nyutan", "cekot-cekot", "ditusuk", "ditusuk-tusuk", "diremas", "menjalar", "tajam", "tumpul", "parah", "hebat", "makin parah", "semakin parah", "makin berat", "memberat", "membaik", "naik turun", "tinggi", "mendadak", "tiba-tiba", "kambuh", "kambuhan", "sore hari", "malam hari", "pagi hari", "kuning", "hijau", "kental", "encer", "berlendir", "berdarah", "ringan", "sedang"],
+
+  "pencetus": ["telat makan", "terlambat makan", "makan pedas", "makanan pedas", "pedas", "makanan asam", "kopi", "debu", "udara dingin", "cuaca dingin", "dingin", "kecapekan", "kelelahan", "stres", "stress", "kurang tidur", "begadang", "bangun tidur", "menoleh", "berubah posisi", "ganti posisi", "olahraga", "aktivitas berat", "angkat berat", "setelah makan", "habis makan", "sesudah makan", "perut kosong", "bulu kucing", "asap rokok", "asap", "makan sembarangan", "jajan", "air mentah", "makanan basi", "berbaring", "tiduran", "kehujanan", "kena hujan"],
+
+  "bagian_tubuh": ["kepala", "dahi", "pelipis", "mata", "belakang mata", "telinga", "kuping", "hidung", "tenggorokan", "leher", "tengkuk", "dada", "ulu hati", "perut", "pinggang", "punggung", "lengan", "tangan", "kaki", "lutut", "sendi", "betis", "paha", "bahu", "pundak", "gusi", "kulit", "selangkangan", "anus", "dubur", "jari"],
+  "arah_lokasi": ["kanan", "kiri", "atas", "bawah", "tengah", "belakang", "depan", "samping", "seluruh", "semua", "sebelah"],
+
+  "negasi": {
+    "pre": ["tidak", "tak", "nggak", "ngga", "gak", "ga", "enggak", "engga", "ndak", "nda", "kagak", "ora", "mboten", "belum", "bukan", "tanpa", "tidak ada", "gak ada", "ga ada", "nggak ada", "enggak ada", "ndak ada", "tidak pernah", "nggak pernah", "gak pernah", "tidak merasa", "menyangkal", "disangkal", "negatif", "tidak mengalami", "tdk"],
+    "post": ["tidak", "nggak", "ngga", "gak", "ga", "enggak", "engga", "ndak", "kagak", "ora", "mboten", "belum", "disangkal", "negatif", "tidak ada", "nggak ada", "gak ada", "enggak ada", "sudah tidak", "sudah nggak", "udah nggak", "udah gak", "sudah hilang", "udah hilang", "sudah sembuh", "udah sembuh"],
+    "pseudo": ["hanya", "cuma", "cuman", "berhenti", "sembuh", "hilang", "kunjung", "turun", "membaik", "reda", "tahu", "tau", "yakin", "ingat", "inget", "terlalu", "begitu", "gitu", "seberapa", "terlalu", "jelas", "pasti"],
+    "terminasi": ["tapi", "tetapi", "namun", "cuma", "cuman", "hanya", "kecuali", "sedangkan", "melainkan", "malah", "justru", "tapinya", "sementara", "padahal", "sekarang", "terus"],
+    "penghubung_daftar": ["atau", "dan", "maupun", "ataupun", "juga", "serta", "sama", "apalagi"],
+    "jawab_negatif": ["tidak", "nggak", "ngga", "gak", "ga", "enggak", "engga", "ndak", "nda", "kagak", "ora", "mboten", "belum", "no", "tidak ada", "nggak ada", "gak ada", "enggak ada"],
+    "jawab_positif": ["iya", "ya", "iyo", "ada", "betul", "benar", "bener", "heem", "he'em", "hem", "nggih", "enggih", "inggih", "pernah", "sudah", "udah", "sering", "lumayan", "kadang", "yes", "oh iya"]
+  },
+
+  "pengisi": ["di", "pada", "ke", "saya", "aku", "gue", "gw", "sih", "kok", "deh", "loh", "lho", "nih", "bagian", "sebelah", "kanan", "kiri", "atas", "bawah", "tengah", "rasa", "terasa", "kerasa", "merasa", "agak", "sedikit", "dikit", "banget", "sekali", "sangat", "amat", "ini", "itu", "juga", "yang", "jadi", "suka", "kayak", "kaya", "seperti", "kayaknya", "mulai", "lagi", "udah", "sudah", "masih", "makin", "semakin", "tambah", "dok", "dokter", "bu", "pak", "ya", "mas", "mbak", "kak", "sering", "kadang", "selalu", "lumayan", "cukup", "parah", "pas", "waktu", "saat", "ketika", "kalau", "kalo", "sama", "nya", "si", "tuh", "itu", "kerasanya", "seluruh", "semua", "terus", "kadang-kadang", "seperti", "rasanya", "sakitnya", "ada"],
+
+  "kata_tanya": ["apakah", "apa", "gimana", "bagaimana", "berapa", "kapan", "sejak kapan", "mana", "kenapa", "mengapa"],
+  "kata_keluarga": ["ibu", "bapak", "ayah", "mama", "mamah", "papa", "papah", "kakak", "adik", "nenek", "kakek", "keluarga", "orang tua", "ortu", "saudara", "om", "tante", "bude", "pakde", "paman", "bibi", "suami", "istri", "serumah", "tetangga"],
+  "kata_riwayat": ["pernah", "riwayat", "dulu", "dahulu", "sejak lama", "punya", "menderita", "kena", "didiagnosis", "rutin minum obat", "kontrol"],
+  "kata_keluhan_utama": ["keluhan", "mengeluh", "sakit apa", "kenapa", "datang", "periksa", "kerasa apa", "ada apa", "keluhannya"]
+}

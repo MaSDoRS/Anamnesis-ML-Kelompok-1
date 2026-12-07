@@ -1,0 +1,12 @@
+# Inti aplikasi
+flask>=3.0
+numpy>=1.24
+scikit-learn>=1.3
+# Speech-to-text lokal (Whisper / CTranslate2). Model diunduh otomatis saat pertama jalan.
+faster-whisper>=1.0.3
+# Model ke-4 di proposal (jika gagal terpasang, otomatis diganti GradientBoosting scikit-learn)
+xgboost>=2.0
+# Grafik confusion matrix pada train_model.py
+matplotlib>=3.7
+# Sertifikat HTTPS self-signed untuk akses mikrofon dari HP via Wi-Fi (opsi --https)
+cryptography>=41
