@@ -18,6 +18,7 @@ Aplikasi web pendukung **anamnesis** di FKTP (Puskesmas/klinik). Dokter cukup me
 - [Cara Cepat (Windows)](#cara-cepat-windows)
 - [Instalasi Manual (Windows/Linux/macOS)](#instalasi-manual-windowslinuxmacos)
 - [Cara Pakai Aplikasi](#cara-pakai-aplikasi)
+- [SIMRS Sederhana](#simrs-sederhana)
 - [Akses dari HP (Wi-Fi yang sama)](#akses-dari-hp-wi-fi-yang-sama)
 - [Opsi Menjalankan `app.py`](#opsi-menjalankan-apppy)
 - [Melatih Ulang Model ML](#melatih-ulang-model-ml)
@@ -109,6 +110,47 @@ Buka **http://localhost:5000** di browser.
 4. **Lihat prediksi**: Top-3 diagnosis banding beserta probabilitas dan grafik SHAP (kontribusi tiap gejala).
 5. **Tinjau tatalaksana** yang disarankan (PPK FKTP), *red flag*, peringatan alergi, dan IMT.
 6. **Validasi dan simpan**: dokter mengoreksi bila perlu, lalu menyimpan ke RME. Riwayat dapat dibuka kembali.
+
+### Isi otomatis identitas & tanda vital
+Di Langkah 2, kartu **Identitas Pasien** dan **Tanda Vital** terisi sendiri dari percakapan:
+
+| Kolom | Contoh ucapan yang dikenali |
+|---|---|
+| Nama, jenis kelamin, umur | "Nama saya Budi Santoso", "saya laki-laki", "Umurnya berapa? 30 tahun" |
+| Pekerjaan, alamat | "kerja sebagai petani", "Tinggal di mana? Di Kampung Baru RT 3" |
+| TD, suhu, nadi | "tensi 120/80", "suhu 38 derajat", "nadi 88" |
+| Laju napas, SpO2 | "napas 22 kali per menit", "saturasi 97 persen" |
+| BB, TB | "berat badan 60 kilo", "Tingginya? 158" |
+
+- Label **transkrip** berarti nilai diambil dari percakapan dan akan ikut berubah bila transkrip berubah. Label **RME** berarti nilai diambil dari data master pasien (dipakai bila tidak disebut di percakapan).
+- Kolom yang diketik dokter (label **manual**) tidak akan ditimpa. Kosongkan kolom agar kembali mengikuti transkrip.
+- Bila umur atau jenis kelamin di transkrip berbeda dengan data RME, muncul peringatan untuk memastikan pasiennya sudah benar.
+
+### Pasien tujuan penyimpanan
+Nama yang disebut di percakapan (atau diketik di kolom Nama) menentukan ke pasien mana rekam medis disimpan:
+
+| Kondisi | Disimpan ke |
+|---|---|
+| Nama tidak disebut, atau sama dengan pasien di dropdown | Pasien yang dipilih di dropdown |
+| Nama cocok dengan pasien terdaftar lain | Pasien terdaftar tersebut |
+| Nama belum terdaftar | **Pasien baru** dengan No. RM baru, memakai identitas dari percakapan (jenis kelamin wajib diisi). Tanggal lahir diperkirakan dari umur dan ditandai "perkiraan" di SIMRS |
+
+Tujuan penyimpanan selalu terlihat di samping tombol **Simpan ke Rekam Medis**. Setelah disimpan, pasien baru langsung terpilih di dropdown dan muncul di SIMRS.
+
+---
+
+## SIMRS Sederhana
+
+Klik **Buka SIMRS** di halaman utama, atau buka **http://localhost:5000/simrs**. Isinya membaca database yang sama dengan halaman anamnesis.
+
+| Menu | Isi |
+|---|---|
+| **Dashboard** | Jumlah pasien, total rekam medis, kunjungan hari ini, grafik kunjungan 7 hari, 5 diagnosis terbanyak, rekam medis terbaru |
+| **Data Pasien** | Daftar & pencarian pasien, tambah/ubah data (alamat, pekerjaan, No. HP), riwayat kunjungan per pasien, tombol **Mulai anamnesis** untuk pasien tersebut |
+| **Rekam Medis** | Daftar seluruh rekam medis dengan pencarian (nama, No. RM, diagnosis, ICD-10) dan filter tanggal. Detail ditampilkan dalam format **SOAP** (Subjektif, Objektif, Asesmen, Plan) lengkap dengan transkrip, dan bisa **dicetak / disimpan PDF** |
+| **Dokter** | Daftar dan tambah dokter |
+
+Saat rekam medis disimpan, alamat dan pekerjaan yang disebut di anamnesis otomatis melengkapi data master pasien bila sebelumnya kosong (data yang sudah ada tidak ditimpa).
 
 ---
 
@@ -243,8 +285,10 @@ anamnesis_cdss/
 │   ├── laporan_model.md/.json # Laporan evaluasi
 │   └── confusion_*.png        # Confusion matrix tiap model
 ├── tools/                     # Anotasi, pelatihan NER, evaluasi
-├── templates/index.html       # Antarmuka
-└── static/                    # JS, CSS, audio worklet
+├── templates/
+│   ├── index.html             # Antarmuka anamnesis & CDSS
+│   └── simrs.html             # Halaman SIMRS sederhana
+└── static/                    # JS & CSS (app.js, simrs.js, style.css, simrs.css), audio worklet
 ```
 
 **Tidak disertakan di repo** (dibuat otomatis atau terlalu besar):

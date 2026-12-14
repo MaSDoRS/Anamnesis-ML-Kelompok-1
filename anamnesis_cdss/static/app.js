@@ -538,6 +538,7 @@ async function runAnalyze() {
     renderTranscript();
     renderSlots();
     renderValidation();
+    syncAutoFields();
     $('#nlpEngine').textContent = `NLP: ${a.engine} · ${a.elapsed_ms} ms`;
   } catch (e) { toast('Analisis gagal: ' + e.message, 'err'); }
 }
@@ -603,15 +604,24 @@ function renderSlots() {
   S.manual.forEach((id) => { if (!syms.find((s) => s.id === id)) syms.push({ id, label: symptomLabel(id), status: 'positif', durasi: null, karakteristik: [], manual: true }); });
   const none = '<span class="none">—</span>';
   const rows = [];
-  const pat = currentPatient();
+  const tgt = resolvePatient(sl.nama ? sl.nama.value : $('#iNama').value.trim());
+  const pat = tgt.pat;
   const ident = [];
-  if (pat) ident.push(slotChip('c-vit', `RME: ${pat.jk === 'L' ? 'Laki-laki' : 'Perempuan'}${pat.umur != null ? ', ' + pat.umur + ' th' : ''}`));
-  if (sl.umur) ident.push(slotChip('c-vit', `Umur ${sl.umur.value} th <small>(transkrip)</small>`));
+  if (tgt.mode === 'new') ident.push(slotChip('c-alg', 'Pasien baru (belum terdaftar)'));
+  else if (pat) ident.push(slotChip('c-vit', `RME ${esc(pat.no_rm)}: ${pat.jk === 'L' ? 'Laki-laki' : 'Perempuan'}${pat.umur != null ? ', ' + pat.umur + ' th' : ''}`));
+  const tr = ' <small>(transkrip)</small>';
+  if (sl.nama) ident.push(slotChip('c-vit', `Nama ${esc(sl.nama.value)}${tr}`));
+  if (sl.jk) ident.push(slotChip('c-vit', `${sl.jk.value === 'L' ? 'Laki-laki' : 'Perempuan'}${tr}`));
+  if (sl.umur) ident.push(slotChip('c-vit', `Umur ${sl.umur.value} th${tr}`));
+  if (sl.pekerjaan) ident.push(slotChip('c-vit', `Pekerjaan: ${esc(sl.pekerjaan.value)}${tr}`));
+  if (sl.alamat) ident.push(slotChip('c-vit', `Alamat: ${esc(sl.alamat.value)}${tr}`));
   rows.push(['Identitas', ident]);
   const vit = [];
   if (sl.td) vit.push(slotChip('c-vit', `TD ${sl.td.sys}/${sl.td.dia}`));
   if (sl.suhu) vit.push(slotChip('c-vit', `Suhu ${sl.suhu.value} °C`));
   if (sl.nadi) vit.push(slotChip('c-vit', `Nadi ${sl.nadi.value}x/mnt`));
+  if (sl.rr) vit.push(slotChip('c-vit', `RR ${sl.rr.value}x/mnt`));
+  if (sl.spo2) vit.push(slotChip('c-vit', `SpO2 ${sl.spo2.value}%`));
   if (sl.bb) vit.push(slotChip('c-vit', `BB ${sl.bb.value} kg`));
   if (sl.tb) vit.push(slotChip('c-vit', `TB ${sl.tb.value} cm`));
   rows.push(['Tanda vital (disebut)', vit]);
@@ -701,18 +711,125 @@ function readVitals() {
   return {
     td_sys: td ? +td[1] : null, td_dia: td ? +td[2] : null,
     suhu: parseNum($('#vSuhu').value), nadi: parseNum($('#vNadi').value),
+    rr: parseNum($('#vRR').value), spo2: parseNum($('#vSpO2').value),
     bb: parseNum($('#vBB').value), tb: parseNum($('#vTB').value),
   };
 }
-function prefillVitals() {
+function readIdentity() {
+  return {
+    no_rm: $('#iRM').value, nama: $('#iNama').value.trim(), jk: $('#iJK').value,
+    umur: parseNum($('#iUmur').value), pekerjaan: $('#iKerja').value.trim(), alamat: $('#iAlamat').value.trim(),
+  };
+}
+
+// ---- isi otomatis: kolom yang terisi dari transkrip/RME ikut diperbarui, kolom yang diketik dokter tidak ditimpa
+const AUTO = {};        // id kolom -> nilai terakhir yang diisi otomatis
+const AUTO_SRC = {};    // id kolom -> 'transkrip' | 'RME'
+const VITAL_IDS = ['vTD', 'vSuhu', 'vNadi', 'vRR', 'vSpO2', 'vBB', 'vTB'];
+const IDENT_IDS = ['iNama', 'iJK', 'iUmur', 'iKerja', 'iAlamat'];
+function autoSet(id, val, src) {
+  const el = $('#' + id);
+  const v = val == null ? '' : String(val);
+  const isAuto = id in AUTO;
+  let changed = false;
+  if (el.value === '' || (isAuto && el.value === AUTO[id])) {
+    if (v === '') {
+      if (isAuto) { changed = el.value !== ''; el.value = ''; delete AUTO[id]; delete AUTO_SRC[id]; }
+    } else {
+      changed = el.value !== v;
+      el.value = v; AUTO[id] = v; AUTO_SRC[id] = src;
+    }
+  }
+  paintSource(id);
+  return changed;
+}
+function paintSource(id) {
+  const el = $('#' + id);
+  const auto = id in AUTO && el.value === AUTO[id];
+  const src = auto ? AUTO_SRC[id] : el.value ? 'manual' : '';
+  const b = $(`[data-src-for="${id}"]`);
+  if (b) { b.textContent = src; b.className = 'src-badge' + (src ? ' s-' + src.toLowerCase() : ''); }
+  el.classList.toggle('auto', auto && AUTO_SRC[id] === 'transkrip');
+}
+// ---- pasien tujuan penyimpanan: nama yang disebut/diketik menentukan pasiennya
+const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+function sameName(a, b) {
+  const x = normName(a), y = normName(b);
+  if (!x.length || !y.length) return false;
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  return short.every((w) => long.includes(w)); // "Budi" cocok dengan "Budi Santoso"
+}
+// { mode: 'selected' | 'existing' | 'new', pat }
+function resolvePatient(name = $('#iNama').value.trim()) {
+  const sel = currentPatient();
+  if (!name || (sel && sameName(name, sel.nama))) return { mode: 'selected', pat: sel };
+  const exact = S.patients.filter((p) => normName(p.nama).join(' ') === normName(name).join(' '));
+  const match = exact.length === 1 ? exact[0] : null;
+  return match ? { mode: 'existing', pat: match } : { mode: 'new', pat: null };
+}
+function syncAutoFields() {
   const sl = effSlots();
-  const setIf = (sel, val) => { if (val != null && !$(sel).value) $(sel).value = val; };
-  if (sl.td) setIf('#vTD', `${sl.td.sys}/${sl.td.dia}`);
-  if (sl.suhu) setIf('#vSuhu', sl.suhu.value);
-  if (sl.nadi) setIf('#vNadi', sl.nadi.value);
-  if (sl.bb) setIf('#vBB', sl.bb.value);
-  if (sl.tb) setIf('#vTB', sl.tb.value);
-  updateImt();
+  const val = (x) => (x ? x.value : null);
+  // nama ditentukan dulu (transkrip > ketikan dokter > pasien terpilih), lalu pasien tujuan
+  autoSet('iNama', val(sl.nama) ?? (currentPatient() && currentPatient().nama), val(sl.nama) ? 'transkrip' : 'RME');
+  const target = resolvePatient();
+  S.target = target;
+  const pat = target.pat;
+  let vChanged = false;
+  const vit = {
+    vTD: sl.td ? `${sl.td.sys}/${sl.td.dia}` : null, vSuhu: val(sl.suhu), vNadi: val(sl.nadi),
+    vRR: val(sl.rr), vSpO2: val(sl.spo2), vBB: val(sl.bb), vTB: val(sl.tb),
+  };
+  VITAL_IDS.forEach((id) => { if (autoSet(id, vit[id], 'transkrip')) vChanged = true; });
+
+  // identitas lain: yang disebut di transkrip didahulukan, selain itu dari data RME pasien tujuan
+  // (pasien baru -> tidak ada data RME, jadi kolom dari pasien template dikosongkan)
+  const fromRme = { iJK: pat && pat.jk, iUmur: pat && pat.umur, iKerja: pat && pat.pekerjaan, iAlamat: pat && pat.alamat };
+  const fromTr = { iJK: val(sl.jk), iUmur: val(sl.umur), iKerja: val(sl.pekerjaan), iAlamat: val(sl.alamat) };
+  let iChanged = false;
+  Object.keys(fromRme).forEach((id) => {
+    const t = fromTr[id], r = fromRme[id];
+    const has = (x) => x != null && x !== '';
+    if (autoSet(id, has(t) ? t : has(r) ? r : null, has(t) ? 'transkrip' : 'RME')) iChanged = true;
+  });
+  const rmBadge = $('[data-src-for="iRM"]');
+  if (target.mode === 'new') {
+    $('#iRM').value = 'Baru (dibuat saat disimpan)';
+    rmBadge.textContent = 'baru'; rmBadge.className = 'src-badge s-transkrip';
+  } else {
+    $('#iRM').value = pat ? pat.no_rm : '';
+    rmBadge.textContent = pat ? 'RME' : ''; rmBadge.className = 'src-badge' + (pat ? ' s-rme' : '');
+  }
+
+  // keterangan pasien tujuan + peringatan bila transkrip berbeda dengan data RME
+  const name = $('#iNama').value.trim();
+  const sel = currentPatient();
+  let note = '';
+  if (target.mode === 'new') {
+    note = `<div class="alert info"><b>Pasien baru:</b> "${esc(name)}" belum terdaftar. Saat disimpan, sistem membuat No. RM baru dengan identitas di atas (bukan memakai pasien ${esc(sel ? sel.no_rm + ' ' + sel.nama : 'terpilih')}).${$('#iJK').value ? '' : ' <b>Pilih jenis kelamin</b> sebelum menyimpan.'}</div>`;
+  } else if (target.mode === 'existing') {
+    note = `<div class="alert info">Nama "${esc(name)}" cocok dengan pasien terdaftar <b>${esc(pat.no_rm)} ${esc(pat.nama)}</b>. Rekam medis akan disimpan ke pasien ini.</div>`;
+  }
+  const diffs = [];
+  if (pat) {
+    if (fromTr.iUmur != null && pat.umur != null && Math.abs(fromTr.iUmur - pat.umur) > 1) diffs.push(`umur ${fromTr.iUmur} th (RME: ${pat.umur} th)`);
+    if (fromTr.iJK && fromTr.iJK !== pat.jk) diffs.push(`jenis kelamin ${fromTr.iJK === 'L' ? 'laki-laki' : 'perempuan'} (RME: ${pat.jk === 'L' ? 'laki-laki' : 'perempuan'})`);
+  }
+  if (diffs.length) note += `<div class="alert warn">Transkrip menyebut ${esc(diffs.join('; '))}. Pastikan pasiennya sudah benar.</div>`;
+  $('#identNote').innerHTML = note;
+  updateTargetBadge();
+  if (vChanged || iChanged) {
+    updateImt();
+    if (S.prediction) schedulePredict();
+  }
+}
+function updateTargetBadge() {
+  const t = S.target || resolvePatient();
+  const el = $('#saveTarget');
+  if (!el) return;
+  el.innerHTML = t.mode === 'new'
+    ? `Disimpan ke: <b>pasien baru "${esc($('#iNama').value.trim())}"</b>`
+    : t.pat ? `Disimpan ke: <b>${esc(t.pat.no_rm)} ${esc(t.pat.nama)}</b>` : '';
 }
 function updateImt() {
   const v = readVitals();
@@ -722,6 +839,8 @@ function updateImt() {
   $('#imt').textContent = `${b.toFixed(1)} kg/m² · ${cat}`;
 }
 function patientAge() {
+  const u = parseNum($('#iUmur').value);
+  if (u != null) return Math.round(u);
   const p = currentPatient();
   if (p && p.umur != null) return p.umur;
   const sl = effSlots();
@@ -844,17 +963,24 @@ function renderTherapy() {
 async function saveRecord() {
   if (!S.selectedDx || (S.selectedDx.id === '__other' && !S.selectedDx.nama)) { toast('Pilih / isi diagnosis kerja dulu.', 'err'); return; }
   if (!$('#chkVerify').checked) { toast('Centang pernyataan verifikasi dokter sebelum menyimpan.', 'err'); return; }
+  const target = resolvePatient();
+  if (target.mode === 'new' && !$('#iJK').value) {
+    toast('Pasien baru: pilih jenis kelamin di kartu Identitas Pasien dulu.', 'err');
+    $('#iJK').focus();
+    return;
+  }
   const sl = effSlots();
   const fv = featureVector();
   const ku = sl.keluhan_utama;
   const t = S.therapy;
   const rec = {
-    pasien_id: +$('#selPatient').value, dokter_id: +$('#selDoctor').value,
+    pasien_id: target.pat ? target.pat.id : null, pasien_baru: target.mode === 'new', dokter_id: +$('#selDoctor').value,
     transkrip: S.finalText,
     keluhan_utama: ku ? ku.label + (ku.durasi ? ' ' + ku.durasi : '') : '',
     slots: sl,
     gejala: Object.fromEntries(Object.entries(fv).map(([k, v]) => [k, { label: symptomLabel(k), status: v > 0 ? 'ada' : 'disangkal' }])),
     vital: readVitals(),
+    identitas: readIdentity(),
     prediksi: S.prediction ? { model: S.prediction.model_name, versi: S.prediction.version, top: S.prediction.top.map((x) => ({ id: x.id, nama: x.nama, icd10: x.icd10, prob: x.prob })) } : {},
     model: S.prediction ? S.prediction.model_name : '',
     diagnosis_kerja: S.selectedDx.nama, icd10: S.selectedDx.icd10 || '', sumber_diagnosis: S.selectedDx.source,
@@ -867,7 +993,12 @@ async function saveRecord() {
   };
   try {
     const r = await postJSON('/api/records', rec);
-    toast(`Tersimpan ke RME (ID #${r.id}). Klik "Sesi Baru" untuk pasien berikutnya.`, 'ok');
+    toast(`Tersimpan ke RME #${r.id} · ${r.pasien_baru ? 'pasien BARU ' : ''}${r.no_rm}. Lihat di "Buka SIMRS", atau klik "Sesi Baru" untuk pasien berikutnya.`, 'ok');
+    // daftar pasien diperbarui (pasien baru / data master yang dilengkapi), lalu pasien tujuan dipilih
+    S.patients = await api('/api/patients');
+    fillPatients(r.pasien_id);
+    renderSlots();
+    syncAutoFields();
   } catch (e) { toast('Gagal menyimpan: ' + e.message, 'err'); }
 }
 
@@ -875,7 +1006,9 @@ function resetSession() {
   if (REC.running) stopRecording();
   EPOCH++;
   Object.assign(S, { finalText: '', interim: {}, browserInterim: '', fullText: '', finalLen: 0, analysis: null, override: {}, manual: [], removed: new Set(), prediction: null, selectedDx: null, therapy: null });
-  ['#vTD', '#vSuhu', '#vNadi', '#vBB', '#vTB', '#doctorNote', '#manualText'].forEach((s) => { $(s).value = ''; });
+  ['#doctorNote', '#manualText'].concat([...VITAL_IDS, ...IDENT_IDS].map((id) => '#' + id)).forEach((s) => { $(s).value = ''; });
+  Object.keys(AUTO).forEach((k) => { delete AUTO[k]; delete AUTO_SRC[k]; });
+  syncAutoFields();
   $('#chkVerify').checked = false;
   $('#selManualDx').value = '';
   $('#timer').textContent = '00:00';
@@ -910,16 +1043,18 @@ async function showRecord(id) {
   const g = Object.values(r.gejala || {});
   const rx = (r.terapi && r.terapi.farmasi) || [];
   const v = r.vital || {};
+  const idn = r.identitas || {};
   openModal(`RME #${r.id} · ${r.pasien}`, `
-    <p><b>${esc(r.no_rm)}</b> · ${esc(r.jk)}${r.umur != null ? ', ' + r.umur + ' th' : ''} · ${esc(r.waktu.replace('T', ' '))} · ${esc(r.dokter)}</p>
+    <p><b>${esc(r.no_rm)}</b> · ${esc(r.jk)}${(idn.umur ?? r.umur) != null ? ', ' + esc(idn.umur ?? r.umur) + ' th' : ''} · ${esc(r.waktu.replace('T', ' '))} · ${esc(r.dokter)}</p>
+    <p><b>Pekerjaan:</b> ${esc(idn.pekerjaan || r.pekerjaan || '-')} · <b>Alamat:</b> ${esc(idn.alamat || r.alamat || '-')}</p>
     <p><b>Keluhan utama:</b> ${esc(r.keluhan_utama || '-')}</p>
     <p><b>Gejala:</b> ${g.map((x) => `${esc(x.label)} (${esc(x.status)})`).join(', ') || '-'}</p>
-    <p><b>Tanda vital:</b> TD ${v.td_sys ?? '-'}/${v.td_dia ?? '-'} · Suhu ${v.suhu ?? '-'} · Nadi ${v.nadi ?? '-'} · BB ${v.bb ?? '-'} · TB ${v.tb ?? '-'}</p>
+    <p><b>Tanda vital:</b> TD ${v.td_sys ?? '-'}/${v.td_dia ?? '-'} · Suhu ${v.suhu ?? '-'} · Nadi ${v.nadi ?? '-'} · RR ${v.rr ?? '-'} · SpO2 ${v.spo2 ?? '-'} · BB ${v.bb ?? '-'} · TB ${v.tb ?? '-'}</p>
     <p><b>Diagnosis kerja:</b> ${esc(r.diagnosis_kerja)} [${esc(r.icd10)}] <span class="muted">(${esc(r.sumber_diagnosis)}; model ${esc(r.model || '-')})</span></p>
     <p><b>Terapi:</b></p><ul>${rx.map((x) => `<li>${esc(x.nama)} — ${esc(x.dosis)} (${esc(x.durasi)})</li>`).join('') || '<li>-</li>'}</ul>
     <p><b>Catatan dokter:</b> ${esc(r.catatan || '-')}</p>
     <details><summary>Transkrip lengkap</summary><p style="white-space:pre-wrap">${esc(r.transkrip)}</p></details>
-    <p><button class="btn-link" id="backHist">← kembali ke daftar</button></p>`);
+    <p><button class="btn-link" id="backHist">← kembali ke daftar</button> · <a class="btn-link" href="/simrs#/rm/${r.id}" target="_blank">Buka dokumen lengkap di SIMRS ↗</a></p>`);
   $('#backHist').onclick = showHistory;
 }
 
@@ -943,14 +1078,27 @@ function showAddPatient() {
     <div class="field"><label>Nama lengkap</label><input id="npNama"></div>
     <div class="field"><label>Jenis kelamin</label><select id="npJk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
     <div class="field"><label>Tanggal lahir</label><input id="npTgl" type="date"></div>
+    <div class="field"><label>Pekerjaan</label><input id="npKerja"></div>
+    <div class="field"><label>Alamat</label><input id="npAlamat"></div>
+    <div class="field"><label>No. HP</label><input id="npHp" inputmode="tel"></div>
     <button class="btn btn-primary" id="npSave">Simpan pasien</button></div>`);
+  // bantu isi dari transkrip bila sudah disebut
+  const sl = effSlots();
+  if (sl.nama) $('#npNama').value = sl.nama.value;
+  if (sl.jk) $('#npJk').value = sl.jk.value;
+  if (sl.pekerjaan) $('#npKerja').value = sl.pekerjaan.value;
+  if (sl.alamat) $('#npAlamat').value = sl.alamat.value;
   $('#npSave').onclick = async () => {
     try {
-      const r = await postJSON('/api/patients', { nama: $('#npNama').value, jk: $('#npJk').value, tgl_lahir: $('#npTgl').value || null });
+      const r = await postJSON('/api/patients', {
+        nama: $('#npNama').value, jk: $('#npJk').value, tgl_lahir: $('#npTgl').value || null,
+        pekerjaan: $('#npKerja').value, alamat: $('#npAlamat').value, no_hp: $('#npHp').value,
+      });
       S.patients = await api('/api/patients');
       fillPatients(r.patient.id);
       closeModal();
       renderSlots();
+      syncAutoFields();
       toast(`Pasien ${r.patient.no_rm} ditambahkan.`, 'ok');
     } catch (e) { toast(e.message, 'err'); }
   };
@@ -1044,12 +1192,23 @@ function bindUI() {
   $('#btnPredict').onclick = () => {
     if (!Object.values(featureVector()).some((v) => v > 0)) { toast('Validasi minimal 1 gejala positif dulu.', 'err'); return; }
     showStep(2);
-    prefillVitals();
+    syncAutoFields();
     runPredict();
   };
-  $$('.step').forEach((b) => { b.onclick = () => { if (b.dataset.step === '2') prefillVitals(); showStep(+b.dataset.step); }; });
+  $$('.step').forEach((b) => { b.onclick = () => { if (b.dataset.step === '2') syncAutoFields(); showStep(+b.dataset.step); }; });
   $('#btnBack').onclick = () => showStep(1);
-  ['#vTD', '#vSuhu', '#vNadi', '#vBB', '#vTB'].forEach((s) => { $(s).oninput = () => { updateImt(); if (S.prediction) schedulePredict(); }; });
+  VITAL_IDS.forEach((id) => { $('#' + id).oninput = () => { paintSource(id); updateImt(); if (S.prediction) schedulePredict(); }; });
+  let identTimer = null;
+  IDENT_IDS.forEach((id) => {
+    const h = () => {
+      paintSource(id);
+      if (id === 'iUmur' && S.prediction) schedulePredict();
+      // nama/JK menentukan pasien tujuan -> hitung ulang (ditunda sedikit saat mengetik)
+      if (id === 'iNama' || id === 'iJK') { clearTimeout(identTimer); identTimer = setTimeout(syncAutoFields, 300); }
+    };
+    $('#' + id).oninput = h;
+    $('#' + id).onchange = h;
+  });
   $('#selModel').onchange = () => { if (S.prediction) runPredict(); };
   $('#chkPrior').onchange = () => { if (S.prediction) runPredict(); };
   $('#dxList').onclick = (e) => {
@@ -1068,7 +1227,7 @@ function bindUI() {
   $('#btnHistory').onclick = showHistory;
   $('#btnModelInfo').onclick = showModelInfo;
   $('#btnAddPatient').onclick = showAddPatient;
-  $('#selPatient').onchange = () => { renderSlots(); if (S.prediction) runPredict(); };
+  $('#selPatient').onchange = () => { renderSlots(); syncAutoFields(); if (S.prediction) runPredict(); };
   $('#modalClose').onclick = closeModal;
   $('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
 }
@@ -1080,10 +1239,14 @@ async function init() {
   try {
     const [kb, pats, docs] = await Promise.all([api('/api/kb'), api('/api/patients'), api('/api/doctors')]);
     Object.assign(S, { kb, patients: pats, doctors: docs });
-    fillPatients(); fillDoctors(); fillSymptomSelect(); fillManualDx();
+    // ?pasien=ID dari tombol "Mulai anamnesis" di SIMRS
+    const qp = new URLSearchParams(location.search).get('pasien');
+    fillPatients(qp && pats.find((p) => String(p.id) === qp) ? qp : undefined);
+    fillDoctors(); fillSymptomSelect(); fillManualDx();
   } catch (e) { toast('Gagal memuat data awal: ' + e.message, 'err'); }
   await refreshStatus();
   renderSlots();
   renderValidation();
+  syncAutoFields();
 }
 document.addEventListener('DOMContentLoaded', init);

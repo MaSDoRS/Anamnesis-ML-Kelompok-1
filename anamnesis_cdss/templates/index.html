@@ -20,6 +20,7 @@
     <div class="pills">
       <span class="pill pill-ok" id="pillEngine"><span class="dot"></span>Python ML Engine: memeriksa…</span>
       <span class="pill" id="pillStt"><span class="dot"></span>Whisper: memeriksa…</span>
+      <a class="pill pill-btn pill-simrs" href="/simrs" target="_blank"><span class="ico" data-ico="list"></span>Buka SIMRS</a>
       <button class="pill pill-btn" id="btnHistory"><span class="ico" data-ico="history"></span>Riwayat Anamnesis</button>
       <button class="pill pill-btn" id="btnModelInfo"><span class="ico" data-ico="info"></span>Info Model</button>
       <button class="pill pill-btn" id="btnNewSession"><span class="ico" data-ico="refresh"></span>Sesi Baru</button>
@@ -162,16 +163,36 @@
   <!-- ============================== LANGKAH 2 ============================== -->
   <div id="step2" class="stepview hidden">
     <section class="card">
-      <div class="card-head"><h2><span class="ico" data-ico="heart"></span>Tanda Vital Pasien (Pemeriksaan Fisik)</h2></div>
+      <div class="card-head">
+        <h2><span class="ico" data-ico="user"></span>Identitas Pasien</h2>
+        <span class="tag tag-live">Terisi otomatis dari transkrip &amp; data RME</span>
+      </div>
       <div class="vitals">
-        <div class="field"><label>Tekanan Darah (TD):</label><div class="unit"><input id="vTD" placeholder="120/80"><span>mmHg</span></div></div>
-        <div class="field"><label>Suhu Tubuh:</label><div class="unit"><input id="vSuhu" inputmode="decimal" placeholder="36.8"><span>°C</span></div></div>
-        <div class="field"><label>Denyut Nadi:</label><div class="unit"><input id="vNadi" inputmode="numeric" placeholder="80"><span>x/mnt</span></div></div>
-        <div class="field"><label>Berat Badan (BB):</label><div class="unit"><input id="vBB" inputmode="decimal" placeholder="60"><span>kg</span></div></div>
-        <div class="field"><label>Tinggi Badan (TB):</label><div class="unit"><input id="vTB" inputmode="decimal" placeholder="165"><span>cm</span></div></div>
+        <div class="field"><label>No. RM: <span class="src-badge" data-src-for="iRM"></span></label><input id="iRM" readonly></div>
+        <div class="field"><label>Nama Pasien: <span class="src-badge" data-src-for="iNama"></span></label><input id="iNama" placeholder="Nama lengkap"></div>
+        <div class="field"><label>Jenis Kelamin: <span class="src-badge" data-src-for="iJK"></span></label>
+          <select id="iJK"><option value="">—</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+        <div class="field"><label>Umur: <span class="src-badge" data-src-for="iUmur"></span></label><div class="unit"><input id="iUmur" inputmode="numeric" placeholder="30"><span>tahun</span></div></div>
+        <div class="field"><label>Pekerjaan: <span class="src-badge" data-src-for="iKerja"></span></label><input id="iKerja" placeholder="Petani, guru, IRT…"></div>
+        <div class="field"><label>Alamat: <span class="src-badge" data-src-for="iAlamat"></span></label><input id="iAlamat" placeholder="Desa / kota"></div>
+      </div>
+      <div id="identNote"></div>
+      <p class="muted small">Isian bertanda <b>transkrip</b> diambil dari percakapan dan ikut berubah bila transkrip berubah. Isian yang Anda ketik sendiri tidak akan ditimpa. Kosongkan kolom untuk kembali mengikuti transkrip.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2><span class="ico" data-ico="heart"></span>Tanda Vital Pasien (Pemeriksaan Fisik)</h2></div>
+      <div class="vitals vitals-4">
+        <div class="field"><label>Tekanan Darah (TD): <span class="src-badge" data-src-for="vTD"></span></label><div class="unit"><input id="vTD" placeholder="120/80"><span>mmHg</span></div></div>
+        <div class="field"><label>Suhu Tubuh: <span class="src-badge" data-src-for="vSuhu"></span></label><div class="unit"><input id="vSuhu" inputmode="decimal" placeholder="36.8"><span>°C</span></div></div>
+        <div class="field"><label>Denyut Nadi: <span class="src-badge" data-src-for="vNadi"></span></label><div class="unit"><input id="vNadi" inputmode="numeric" placeholder="80"><span>x/mnt</span></div></div>
+        <div class="field"><label>Laju Napas (RR): <span class="src-badge" data-src-for="vRR"></span></label><div class="unit"><input id="vRR" inputmode="numeric" placeholder="20"><span>x/mnt</span></div></div>
+        <div class="field"><label>SpO2: <span class="src-badge" data-src-for="vSpO2"></span></label><div class="unit"><input id="vSpO2" inputmode="numeric" placeholder="98"><span>%</span></div></div>
+        <div class="field"><label>Berat Badan (BB): <span class="src-badge" data-src-for="vBB"></span></label><div class="unit"><input id="vBB" inputmode="decimal" placeholder="60"><span>kg</span></div></div>
+        <div class="field"><label>Tinggi Badan (TB): <span class="src-badge" data-src-for="vTB"></span></label><div class="unit"><input id="vTB" inputmode="decimal" placeholder="165"><span>cm</span></div></div>
         <div class="field"><label>IMT:</label><div class="imt" id="imt">—</div></div>
       </div>
-      <p class="muted small" id="vitalNote">Tanda vital ikut menjadi fitur model (suhu ≥ 37,5 °C → demam; TD ≥ 140/90 → TD tinggi).</p>
+      <p class="muted small" id="vitalNote">Tanda vital yang disebut dalam percakapan langsung terisi. Tanda vital ikut menjadi fitur model (suhu ≥ 37,5 °C → demam; TD ≥ 140/90 → TD tinggi).</p>
     </section>
 
     <section class="card">
@@ -204,6 +225,7 @@
       <label class="verify"><input type="checkbox" id="chkVerify"> Saya, dokter pemeriksa, telah memverifikasi transkrip, gejala, diagnosis kerja, dan terapi sebelum disimpan ke RME.</label>
       <div class="footer-bar">
         <button class="btn btn-outline" id="btnBack"><span class="ico" data-ico="back"></span>Kembali ke Validasi Gejala</button>
+        <span class="muted small" id="saveTarget"></span>
         <button class="btn btn-primary" id="btnSave"><span class="ico" data-ico="save"></span>Simpan ke Rekam Medis (RME)</button>
       </div>
     </section>

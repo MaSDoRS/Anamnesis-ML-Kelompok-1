@@ -72,6 +72,15 @@ def red_flags(symptoms: dict, v: dict) -> list[dict]:
             add("tinggi", f"TD {sys_:.0f}/{dia:.0f}: hipotensi - waspada syok.")
     if nadi is not None and (nadi > 120 or nadi < 50):
         add("sedang", f"Nadi {nadi:.0f}x/menit di luar batas wajar.")
+    rr, spo2 = _num(v.get("rr")), _num(v.get("spo2"))
+    if rr is not None and (rr > 30 or rr < 10):
+        add("tinggi", f"Frekuensi napas {rr:.0f}x/menit: gangguan pernapasan berat.")
+    elif rr is not None and rr > 24:
+        add("sedang", f"Takipnea {rr:.0f}x/menit.")
+    if spo2 is not None and spo2 < 90:
+        add("tinggi", f"SpO2 {spo2:.0f}%: hipoksemia - berikan oksigen dan pertimbangkan rujukan segera.")
+    elif spo2 is not None and spo2 < 95:
+        add("sedang", f"SpO2 {spo2:.0f}% di bawah normal.")
     return flags
 
 

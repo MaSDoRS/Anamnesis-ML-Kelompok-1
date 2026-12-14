@@ -80,6 +80,41 @@ BB_RE = re.compile(
     r"(?P<w>\d{2,3}(?:[.,]\d)?)\s*(?:kg|kilo|kilogram)?\b", re.I)
 TB_RE = re.compile(
     r"\b(?:tinggi badan|tinggi|tb|tingginya)\s+(?:(?:saya|sekitar|kurang lebih|kira-kira)\s+){0,3}(?P<h>1\d{2}(?:[.,]\d)?)\s*(?:cm|senti|centi|sentimeter)?\b", re.I)
+RR_RE = re.compile(
+    r"\b(?:frekuensi\s+(?:napas|nafas)|laju\s+(?:napas|nafas)|pernapasan|pernafasan|napas(?:nya)?|nafas(?:nya)?|rr|respirasi)"
+    r"\s+(?:(?:saya|sekitar|tadi|nya|itu)\s+){0,2}(?P<n>\d{1,2})\s*(?:x|kali)?", re.I)
+SPO2_RE = re.compile(
+    r"\b(?:saturasi(?:\s+oksigen)?(?:nya)?|sp\s?o2|spo\s?2|kadar oksigen)\s+(?:(?:saya|sekitar|tadi|nya|itu|di)\s+){0,2}"
+    r"(?P<n>\d{2,3})\s*(?:%|persen)?", re.I)
+_JK_WORDS = {"laki-laki": "L", "laki laki": "L", "lelaki": "L", "pria": "L", "cowok": "L",
+             "perempuan": "P", "wanita": "P", "cewek": "P"}
+_JK_ALT = r"laki-laki|laki laki|lelaki|pria|cowok|perempuan|wanita|cewek"
+JK_RE = re.compile(
+    rf"\b(?:jenis kelamin(?:nya)?|kelamin(?:nya)?|pasien|saya|seorang)\s+(?:(?:adalah|seorang|ya|dok|itu|anak)\s+){{0,2}}"
+    rf"(?P<jk>{_JK_ALT})\b", re.I)
+JK_ANS_RE = re.compile(rf"^\W*(?:(?:saya|ya|dok|iya|jenis kelamin|kelamin)\W+){{0,3}}(?P<jk>{_JK_ALT})\b", re.I)
+_NAME = r"(?P<nama>[A-Z][a-z']+(?:\s+[A-Z][a-z']+){0,3})"
+NAMA_RE = re.compile(
+    r"\b(?:[Nn]ama(?:nya)?(?:\s+(?:saya|pasien|lengkap(?:nya)?|lengkap saya|ibu|bapak))?)\s+(?:(?:adalah|ya|dok|itu)\s+){0,2}" + _NAME)
+NAMA_ANS_RE = re.compile(r"^\W*(?:(?:[Nn]ama\s+saya|[Ss]aya|[Yy]a|[Dd]ok|[Ii]ya)\W+){0,3}" + _NAME)
+_NOT_NAME = {"Dok", "Dokter", "Saya", "Ya", "Iya", "Pak", "Bu", "Ibu", "Bapak", "Pasien", "Sudah", "Tidak", "Nggak"}
+_JOBS = (r"ibu rumah tangga|irt|petani|pekebun|peternak|nelayan|buruh(?: pabrik| tani| bangunan)?|kuli(?: bangunan)?|"
+         r"tukang(?: bangunan| ojek| kayu)?|ojek(?: online)?|ojol|sopir|supir|driver|pedagang|berdagang|jualan|wiraswasta|"
+         r"wirausaha|pengusaha|karyawan(?: swasta| pabrik| toko| bank)?|pegawai(?: negeri| swasta| kantor)?|pns|asn|"
+         r"guru|dosen|mahasiswa|mahasiswi|pelajar|siswa|siswi|perawat|bidan|dokter|polisi|tni|tentara|satpam|security|"
+         r"pensiunan|pensiun|tidak bekerja|belum bekerja|nganggur|pengangguran|programmer|admin|kasir|montir|penjahit")
+JOB_RE = re.compile(
+    rf"\b(?:kerja(?:nya)?|bekerja|pekerjaan(?:nya| saya)?|profesi(?:nya)?|sebagai|saya(?: seorang)?|jadi|sehari-hari)\s+"
+    rf"(?:(?:saya|sebagai|jadi|di|itu|ya|dok|seorang|cuma|hanya)\s+){{0,3}}(?P<job>{_JOBS})\b", re.I)
+JOB_ANS_RE = re.compile(rf"^\W*(?:(?:saya|ya|dok|iya|kerja|cuma|hanya|sebagai|jadi)\W+){{0,3}}(?P<job>{_JOBS})\b", re.I)
+_PLACE = r"(?P<addr>(?:Jln?\.\s*)?[A-Z][\w'-]*(?:\s+(?:[A-Z0-9][\w'-]*|nomor|no|gang|jalan)){0,6})"
+ALAMAT_RE = re.compile(
+    r"\b(?:[Tt]inggal|[Rr]umah(?:nya| saya)?|[Aa]lamat(?:nya| saya| rumah)?|[Dd]omisili|[Bb]erasal)\s+(?:(?:saya|ya|dok|itu|nya|sekarang)\s+){0,2}"
+    r"(?:(?:di|dari|ke)\s+)?" + _PLACE)
+ALAMAT_ANS_RE = re.compile(r"^\W*(?:(?:[Ss]aya|[Yy]a|[Dd]ok|[Ii]ya|[Dd]i|[Tt]inggal|[Dd]ari)\W+){0,3}" + _PLACE)
+_JOB_NORM = {"irt": "Ibu rumah tangga", "ojol": "Ojek online", "pns": "PNS", "asn": "ASN", "tni": "TNI",
+             "nganggur": "Tidak bekerja", "pengangguran": "Tidak bekerja", "berdagang": "Pedagang",
+             "jualan": "Pedagang", "pensiun": "Pensiunan", "supir": "Sopir"}
 NO_MED_RE = re.compile(r"\b(?:belum|tidak|nggak|gak|enggak|ga|ndak)\s+(?:pernah\s+)?(?:minum|makan|konsumsi|pakai|beli)\s+obat", re.I)
 SENT_END_RE = re.compile(r"[.?!\n]")
 COMMA_RE = re.compile(r"[,;:]")
@@ -596,7 +631,8 @@ class ClinicalNLP:
         return sorted(agg.values(), key=lambda s: s["first_pos"])
 
     def _slots(self, text, toks, sents, ents, symptoms, durations, charac, trig, locations):
-        slots = {k: None for k in ("umur", "bb", "tb", "td", "suhu", "nadi", "keluhan_utama")}
+        slots = {k: None for k in ("umur", "bb", "tb", "td", "suhu", "nadi", "rr", "spo2",
+                                   "jk", "nama", "pekerjaan", "alamat", "keluhan_utama")}
         for k in ("gejala_positif", "gejala_negatif", "gejala_ditanyakan", "durasi", "lokasi", "karakteristik",
                   "pencetus", "riwayat_dahulu", "riwayat_keluarga", "obat", "alergi", "sosial"):
             slots[k] = []
@@ -650,6 +686,91 @@ class ClinicalNLP:
             h = float(m.group("h").replace(",", "."))
             if 40 <= h <= 230:
                 slots["tb"] = {"value": h, "text": m.group(0), "start": m.start(), "end": m.end()}
+        m = RR_RE.search(text)
+        if m and 6 <= int(m.group("n")) <= 60:
+            slots["rr"] = {"value": int(m.group("n")), "text": m.group(0), "start": m.start(), "end": m.end()}
+        m = SPO2_RE.search(text)
+        if m and 50 <= int(m.group("n")) <= 100:
+            slots["spo2"] = {"value": int(m.group("n")), "text": m.group(0), "start": m.start(), "end": m.end()}
+
+        # tanda vital & identitas yang dijawab setelah pertanyaan dokter ("Beratnya berapa? 55 kilo dok.")
+        def qa(keys, regex, conv):
+            for si, s in enumerate(sents[:-1]):
+                stoks = {t.norm for t in toks[s["t0"]:s["t1"]]}
+                if not (s["question"] and stoks & keys):
+                    continue
+                nxt = sents[si + 1]
+                seg_start = toks[nxt["t0"]].start
+                seg = text[seg_start:toks[nxt["t1"] - 1].end]
+                mm = regex.search(seg)
+                if mm:
+                    v = conv(mm)
+                    if v is not None:
+                        g = mm.lastgroup or 0
+                        return {"value": v, "text": mm.group(g).strip(), "start": seg_start + mm.start(g),
+                                "end": seg_start + mm.end(g)}
+            return None
+
+        def num_in(lo, hi, cast=float):
+            def conv(mm):
+                v = parse_number(mm.group("num"))
+                return cast(v) if v is not None and lo <= v <= hi else None
+            return conv
+
+        ans_num = re.compile(rf"^\W*(?:(?:sekitar|kurang lebih|kira-kira|ya|dok|iya|saya|cuma|terakhir)\W+){{0,3}}"
+                             rf"(?P<num>{NUM})", re.I)
+        if slots["bb"] is None:
+            slots["bb"] = qa({"berat", "bb", "beratnya", "timbang", "ditimbang"}, ans_num, num_in(2, 300))
+        if slots["tb"] is None:
+            slots["tb"] = qa({"tinggi", "tb", "tingginya"}, ans_num, num_in(40, 230))
+        if slots["nadi"] is None:
+            slots["nadi"] = qa({"nadi", "nadinya"}, ans_num, num_in(30, 220, int))
+        if slots["suhu"] is None:
+            slots["suhu"] = qa({"suhu", "suhunya"}, re.compile(
+                r"^\W*(?:(?:sekitar|kurang lebih|ya|dok|iya|tadi|sampai)\W+){0,3}(?P<num>(?:3\d|4[0-2])(?:[.,]\d)?)"),
+                num_in(30, 43))
+
+        # identitas
+        m = JK_RE.search(text)
+        if m:
+            slots["jk"] = {"value": _JK_WORDS[m.group("jk").lower()], "text": m.group(0),
+                           "start": m.start("jk"), "end": m.end("jk")}
+        else:
+            slots["jk"] = qa({"kelamin", "laki", "perempuan", "pria", "wanita"}, JK_ANS_RE,
+                             lambda mm: _JK_WORDS[mm.group("jk").lower()])
+
+        def clean_name(n):
+            words = [w for w in n.split() if w not in _NOT_NAME]
+            while words and words[-1] in _NOT_NAME:
+                words.pop()
+            return " ".join(words) if words else None
+
+        m = NAMA_RE.search(text)
+        nm = clean_name(m.group("nama")) if m else None
+        if nm:
+            slots["nama"] = {"value": nm, "text": m.group(0), "start": m.start("nama"), "end": m.start("nama") + len(nm)}
+        else:
+            slots["nama"] = qa({"nama", "namanya"}, NAMA_ANS_RE, lambda mm: clean_name(mm.group("nama")))
+
+        def norm_job(j):
+            j = j.lower().strip()
+            return _JOB_NORM.get(j, j[:1].upper() + j[1:])
+
+        m = JOB_RE.search(text)
+        if m:
+            slots["pekerjaan"] = {"value": norm_job(m.group("job")), "text": m.group(0),
+                                  "start": m.start("job"), "end": m.end("job")}
+        else:
+            slots["pekerjaan"] = qa({"kerja", "pekerjaan", "pekerjaannya", "bekerja", "profesi"}, JOB_ANS_RE,
+                                    lambda mm: norm_job(mm.group("job")))
+
+        m = ALAMAT_RE.search(text)
+        if m:
+            slots["alamat"] = {"value": m.group("addr").strip(" .,"), "text": m.group(0),
+                               "start": m.start("addr"), "end": m.end("addr")}
+        else:
+            slots["alamat"] = qa({"tinggal", "alamat", "alamatnya", "rumahnya", "domisili"}, ALAMAT_ANS_RE,
+                                 lambda mm: mm.group("addr").strip(" .,") or None)
 
         # gejala per status
         for s in symptoms:
@@ -769,11 +890,12 @@ class ClinicalNLP:
         for d in durations:
             spans.append({"start": d["start"], "end": d["end"], "type": "durasi", "label": f"Durasi ~{d['days']} hari",
                           "prio": 2})
-        for key in ("umur", "td", "suhu", "nadi", "bb", "tb"):
+        ident = {"umur": "Umur", "jk": "Jenis kelamin", "nama": "Nama", "pekerjaan": "Pekerjaan", "alamat": "Alamat"}
+        for key in ("umur", "jk", "nama", "pekerjaan", "alamat", "td", "suhu", "nadi", "bb", "tb", "rr", "spo2"):
             v = slots.get(key)
             if v and "start" in v:
-                spans.append({"start": v["start"], "end": v["end"], "type": "umur" if key == "umur" else "vital",
-                              "label": key.upper(), "prio": 2})
+                spans.append({"start": v["start"], "end": v["end"], "type": "umur" if key in ident else "vital",
+                              "label": ident.get(key, key.upper()), "prio": 2})
         for a, b in triggers:
             spans.append({"start": toks[a].start, "end": toks[b - 1].end, "type": "negasi",
                           "label": "Pemicu negasi", "prio": 3})

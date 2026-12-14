@@ -76,6 +76,11 @@ def index():
     return render_template("index.html")
 
 
+@app.get("/simrs")
+def simrs():
+    return render_template("simrs.html")
+
+
 @app.get("/models/<path:name>")
 def model_files(name):
     if not name.endswith((".png", ".md", ".json")):
@@ -109,10 +114,30 @@ def patients():
 def add_patient():
     b = request.get_json(force=True)
     try:
-        return jsonify({"ok": True, "patient": STATE["db"].add_patient(b.get("nama"), b.get("jk"),
-                                                                       b.get("tgl_lahir") or None)})
+        return jsonify({"ok": True, "patient": STATE["db"].add_patient(
+            b.get("nama"), b.get("jk"), b.get("tgl_lahir") or None,
+            b.get("alamat"), b.get("pekerjaan"), b.get("no_hp"))})
     except ValueError as exc:
         return err(str(exc))
+
+
+@app.get("/api/patients/<int:pid>")
+def get_patient(pid):
+    p = STATE["db"].get_patient(pid)
+    return jsonify(p) if p else err("pasien tidak ditemukan", 404)
+
+
+@app.put("/api/patients/<int:pid>")
+def update_patient(pid):
+    try:
+        return jsonify({"ok": True, "patient": STATE["db"].update_patient(pid, request.get_json(force=True))})
+    except ValueError as exc:
+        return err(str(exc))
+
+
+@app.get("/api/stats")
+def stats():
+    return jsonify(STATE["db"].stats())
 
 
 @app.get("/api/doctors")
@@ -242,16 +267,17 @@ def therapy():
 @app.post("/api/records")
 def save_record():
     try:
-        rid = STATE["db"].save_record(request.get_json(force=True))
+        res = STATE["db"].save_record(request.get_json(force=True))
     except (ValueError, KeyError) as exc:
         return err(str(exc))
-    return jsonify({"ok": True, "id": rid})
+    return jsonify({"ok": True, **res})
 
 
 @app.get("/api/records")
 def list_records():
-    pid = request.args.get("pasien_id", type=int)
-    return jsonify(STATE["db"].list_records(pid))
+    return jsonify(STATE["db"].list_records(
+        request.args.get("pasien_id", type=int), limit=request.args.get("limit", 200, type=int),
+        q=(request.args.get("q") or "").strip() or None, tanggal=request.args.get("tanggal") or None))
 
 
 @app.get("/api/records/<int:rid>")
